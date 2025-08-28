@@ -1,0 +1,12 @@
+[project]
+name = "FairnessProject"
+version = "0.1.0"
+description = "Project handling fairness in EAs"
+authors = [ {name = "Nikole", email = "nicoleav@ucm.es"},
+            {name = "David Ibehej", email = "217250@vutbr.cz"}, 
+            {name = "Anikó Ekárt", email = "a.ekart@aston.ac.uk"},
+            {name = "Michel El Saliby", email = "elsalibymichel@gmail.com"}]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"

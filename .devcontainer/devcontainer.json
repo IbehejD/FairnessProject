@@ -1,0 +1,22 @@
+{
+    "name": "FairnessProject Dev Container",
+    "build": {
+        "dockerfile": "../Dockerfile",
+        "context": ".."
+    },
+    "settings": {
+        "terminal.integrated.shell.linux": "/bin/bash"
+    },
+    "extensions": [
+        "ms-python.python",
+        "ms-vscode.cpptools",
+        "ms-azuretools.vscode-docker",
+        "ms-python.vscode-pylance"
+    ],
+    "postCreateCommand": "pip install --upgrade pip --root-user-action=ignore && pip install -r requirements.txt --root-user-action=ignore || true",
+    "remoteUser": "root",
+    "workspaceFolder": "/workspace",
+    "mounts": [
+        "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached"
+    ]
+}
