@@ -1,0 +1,34 @@
+{
+    "folder": "test_Opt-HEBO_F-1124_Id-0_Dim-6_Rep-1_NumExp-1",
+    "function_set": [
+        "add",
+        "sub",
+        "mul",
+        "div",
+        "sqrt",
+        "log",
+        "abs",
+        "neg",
+        "inv",
+        "max",
+        "min"
+    ],
+    "test_size": 0.2,
+    "dataset": null,
+    "transformer": {
+        "generations": 20,
+        "population_size": 2000,
+        "hall_of_fame": 100,
+        "n_components": 10,
+        "parsimony_coefficient": 0.0005,
+        "random_state": 0
+    },
+    "regressor": {
+        "generations": 20,
+        "population_size": 2000,
+        "hall_of_fame": 100,
+        "n_components": 10,
+        "parsimony_coefficient": 0.0005,
+        "random_state": 0
+    }
+}

@@ -1,0 +1,20 @@
+from sklearn.model_selection import train_test_split
+import numpy as np
+
+
+class Dataset():
+    def __init__(self, dataset: str, test_size: float):
+        self.dataset = dataset
+        self.test_size = test_size
+
+    def get_dataset(self) -> list[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+        if self.dataset == None:
+            X = np.random.rand(500, 4)     # 500 samples, 4 features
+            y = X[:, 0] * X[:, 1] + 0.5 * X[:, 2] - \
+                X[:, 3] + np.random.randn(500) * 0.1
+
+            # Split into train/test
+            X_train, X_test, y_train, y_test = train_test_split(
+                X, y, test_size=self.test_size, stratify=y)
+
+        return X_train, X_test, y_train, y_test
