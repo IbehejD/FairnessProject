@@ -19,47 +19,22 @@ def run_particular_experiment(setup: ExperimentSetup):
         setup.test_size).get_dataset()
 
     ######### Regressing ##########
-    gp_regressor = SymbolicRegressor(
+    gp_transformer = SymbolicTransformer(
         generations=setup.regressor_generations,
         population_size=setup.regressor_population_size,
-        random_state=0,
-        verbose=1
-    )
-    gp_regressor.fit(X_train, y_train)
-
-    y_pred = gp_regressor.predict(X_test)
-    print(f'R^2 score: {r2_score(y_test, y_pred):.2f}')
-
-    ######### Transforming ##########
-    gp_transformer = SymbolicTransformer(
-        generations=setup.transformer_generations,
-        population_size=setup.transformer_population_size,
         random_state=0,
         verbose=1
     )
     gp_transformer.fit(X_train, y_train)
 
-    gp_features_train = gp_transformer.transform(X_train)
-    gp_features_test = gp_transformer.transform(X_test)
-
-    new_X_train = np.hstack((X_train, gp_features_train))
-    new_X_test = np.hstack((X_test, gp_features_test))
-
-    ######### Regressing ##########
-    gp_regressor = SymbolicRegressor(
-        generations=setup.regressor_generations,
-        population_size=setup.regressor_population_size,
-        hall_of_fame=setup.regressor_hall_of_fame,
-        n_components=setup.regressor_n_components,
-        function_set=setup.function_set,
-        parsimony_coefficient=setup.regressor_parsimony_coefficient,
-        random_state=0,
-        verbose=1
-    )
-    gp_regressor.fit(new_X_train, y_train)
-
-    y_pred = gp_regressor.predict(new_X_test)
+    y_pred = gp_transformer.predict(X_test)
     print(f'R^2 score: {r2_score(y_test, y_pred):.2f}')
+
+    # gp_features_train = gp_transformer.transform(X_train)
+    # gp_features_test = gp_transformer.transform(X_test)
+
+    # new_X_train = np.hstack((X_train, gp_features_train))
+    # new_X_test = np.hstack((X_test, gp_features_test))
 
 
 def run_experiment():
