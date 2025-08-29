@@ -19,7 +19,7 @@ def run_particular_experiment(setup: ExperimentSetup):
         setup.test_size).get_dataset()
 
     ######### Regressing ##########
-    gp_transformer = SymbolicTransformer(
+    gp_transformer = SymbolicRegressor(
         generations=setup.regressor_generations,
         population_size=setup.regressor_population_size,
         random_state=0,
