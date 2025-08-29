@@ -1,11 +1,13 @@
 # syntax=docker/dockerfile:1
 
-FROM python:3.13-slim
+FROM python:3.10-slim
 
 # Install build tools and C dependencies
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
     git \
+    python3-setuptools \
+    python3-wheel \
     && rm -rf /var/lib/apt/lists/*
 
 # Set workdir
