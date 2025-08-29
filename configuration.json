@@ -1,5 +1,5 @@
 {
-    "folder": "test_Opt-HEBO_F-1124_Id-0_Dim-6_Rep-1_NumExp-1",
+    "folder": "test",
     "function_set": [
         "add",
         "sub",
@@ -17,18 +17,10 @@
     "dataset": null,
     "transformer": {
         "generations": 20,
-        "population_size": 2000,
-        "hall_of_fame": 100,
-        "n_components": 10,
-        "parsimony_coefficient": 0.0005,
-        "random_state": 0
+        "population_size": 2000
     },
     "regressor": {
         "generations": 20,
-        "population_size": 2000,
-        "hall_of_fame": 100,
-        "n_components": 10,
-        "parsimony_coefficient": 0.0005,
-        "random_state": 0
+        "population_size": 2000
     }
 }

@@ -22,10 +22,6 @@ def run_particular_experiment(setup: ExperimentSetup):
     gp_regressor = SymbolicRegressor(
         generations=setup.regressor_generations,
         population_size=setup.regressor_population_size,
-        hall_of_fame=setup.regressor_hall_of_fame,
-        n_components=setup.regressor_n_components,
-        function_set=setup.function_set,
-        parsimony_coefficient=setup.regressor_parsimony_coefficient,
         random_state=0,
         verbose=1
     )
@@ -38,10 +34,6 @@ def run_particular_experiment(setup: ExperimentSetup):
     gp_transformer = SymbolicTransformer(
         generations=setup.transformer_generations,
         population_size=setup.transformer_population_size,
-        hall_of_fame=setup.transformer_hall_of_fame,
-        n_components=setup.transformer_n_components,
-        function_set=setup.function_set,
-        parsimony_coefficient=setup.transformer_parsimony_coefficient,
         random_state=0,
         verbose=1
     )

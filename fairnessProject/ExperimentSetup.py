@@ -9,13 +9,13 @@ class ExperimentSetup():
         self.dataset = m["dataset"]
 
         # regressor setup
-        self.regressor_generations = m["regressor"]["generatiosn"]
-        # ...
+        self.regressor_generations = m["regressor"]["generations"]
+        self.regressor_population_size = m["regressor"]["population_size"]
 
         # transformer setup
         if "transformer" in m:
             self.transformer = True
             self.transformer_generations = m["transformer"]["generations"]
-            # ...
+            self.transformer_population_size = m["transformer"]["population_size"]
         else:
             self.transformer = False
