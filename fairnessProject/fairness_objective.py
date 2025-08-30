@@ -1,4 +1,5 @@
 import numpy as np
+from sklearn.metrics import mean_squared_error
 
 
 class FairnessObjective:
@@ -17,7 +18,7 @@ class FairnessObjective:
     @staticmethod
     def fitness(self, X, y, y_pred, w):
 
-        rmse = np.sqrt(np.mean((y - y_pred) ** 2))
+        rmse = mean_squared_error(y, y_pred)
         intervals_nb = 10
         if self.fairness:
             tpr_p = np.zeros(intervals_nb)

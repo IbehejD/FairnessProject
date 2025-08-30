@@ -1,4 +1,4 @@
-from sklearn.metrics import r2_score
+from sklearn.metrics import mean_squared_error
 from fairnessProject.gplearn.genetic import SymbolicTransformer, SymbolicRegressor
 from fairnessProject.gplearn.fitness import make_fitness
 from sklearn.model_selection import train_test_split
@@ -38,7 +38,7 @@ def run_particular_experiment(setup: ExperimentSetup):
     print(f"Best symbolic solution: {gp_regressor._program}")
 
     y_pred = gp_regressor.predict(X_test)
-    print(f'R^2 score: {r2_score(y_test, y_pred):.2f}')
+    print(f'RMSE score: {mean_squared_error(y_test, y_pred):.2f}')
     print(f'Formula discovered: {gp_regressor._program}')
     # print(f'MAE: {}')
 
