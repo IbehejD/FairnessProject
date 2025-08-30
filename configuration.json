@@ -16,11 +16,15 @@
     "test_size": 0.2,
     "dataset": null,
     "transformer": {
-        "generations": 20,
-        "population_size": 2000
+        "generations": 100,
+        "population_size": 500
     },
     "regressor": {
-        "generations": 20,
-        "population_size": 2000
-    }
+        "generations": 100,
+        "population_size": 500
+    },
+    "tournament_size": 5,
+    "parsimony_coefficient": 0.001,
+    "p_crossover": 0.9,
+    "p_subtree_mutation": 0.01
 }
