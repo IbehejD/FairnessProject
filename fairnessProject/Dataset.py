@@ -14,8 +14,8 @@ class Dataset():
                 X[:, 3] + np.random.randn(500) * 0.1
         elif self.dataset == "law":
             df = pd.read_csv('bar_pass_prediction.csv')
-            X = df[['ugpa', 'sex']].values
-            y = df['lsat'].values
+            X = df['ugpa'].values
+            y = df[['lsat', 'sex']].values
             
         elif self.dataset == "parkinsons":
             df = pd.read_csv('parkinsons_updrs.csv')
