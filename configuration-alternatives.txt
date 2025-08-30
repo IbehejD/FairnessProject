@@ -19,14 +19,18 @@
     "dataset": null,
     "transformer": {
         "generations": 100,  - increas if no convergence
-        "population_size": 500  - increase if big mae
+        "population_size": 500,  - increase if big mae
+        "tournament_size": 5,  - maybe try 2 and 10
+        "parsimony_coefficient": 0.001,  - increas if big trees or decrease if big mae
+        "p_crossover": 0.9,  - decrease if needed jointly with p_subtree_mutation
+        "p_subtree_mutation": 0.01 increase if needed jointly with p_crossover
     },
     "regressor": {
         "generations": 100,  - increas if no convergence
-        "population_size": 500  - increase if big mae
-    },
-    "tournament_size": 5,  - maybe try 2 and 10
-    "parsimony_coefficient": 0.001,  - increas if big trees or decrease if big mae
-    "p_crossover": 0.9,  - decrease if needed jointly with p_subtree_mutation
-    "p_subtree_mutation": 0.01 increase if needed jointly with p_crossover
+        "population_size": 500,  - increase if big mae
+        "tournament_size": 5,  - maybe try 2 and 10
+        "parsimony_coefficient": 0.001,  - increas if big trees or decrease if big mae
+        "p_crossover": 0.9,  - decrease if needed jointly with p_subtree_mutation
+        "p_subtree_mutation": 0.01 increase if needed jointly with p_crossover
+    }
 }
