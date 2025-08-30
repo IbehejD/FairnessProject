@@ -22,13 +22,13 @@ class Dataset():
             print(f"Law dataset loaded: {X.shape[0]} samples")
             print(f"UGPA range: {X.min():.2f} - {X.max():.2f}")
             print(f"LSAT range: {y.min():.0f} - {y.max():.0f}")
-            
+
         elif self.dataset == "parkinsons":
             df = pd.read_csv('parkinsons_updrs.csv')
             print(f"Parkinson's cargado: {df.shape}")
 
-            # Split into train/test
-            X_train, X_test, y_train, y_test = train_test_split(
-                X, y, test_size=self.test_size)
+        # Split into train/test
+        X_train, X_test, y_train, y_test = train_test_split(
+            X, y, test_size=self.test_size)
 
         return X_train, X_test, y_train, y_test

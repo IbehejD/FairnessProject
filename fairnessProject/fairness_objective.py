@@ -71,13 +71,17 @@ class FairnessObjective:
                     ~in_interval_y & in_interval_y_pred & gender_p)
                 fnr_u[i] = np.sum(
                     ~in_interval_y & in_interval_y_pred & gender_u)
-        return [
-            rmse,
-            np.abs(np.average(tpr_p) - np.average(tpr_u)),
-            np.abs(np.average(tnr_p) - np.average(tnr_u)),
-            np.abs(np.average(fpr_p) - np.average(fpr_u)),
-            np.abs(np.average(fnr_p) - np.average(fnr_u)),
-        ]
+            return [
+                rmse,
+                np.abs(np.average(tpr_p) - np.average(tpr_u)),
+                np.abs(np.average(tnr_p) - np.average(tnr_u)),
+                np.abs(np.average(fpr_p) - np.average(fpr_u)),
+                np.abs(np.average(fnr_p) - np.average(fnr_u)),
+            ]
+        else:
+            return [
+                rmse
+            ]
 
     def get_objective_function(self):
         return lambda X, y, y_pred, w: FairnessObjective.fitness(self, X, y, y_pred, w)

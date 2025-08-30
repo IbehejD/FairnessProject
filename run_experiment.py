@@ -20,7 +20,7 @@ def run_particular_experiment(setup: ExperimentSetup):
         setup.test_size).get_dataset()
 
     objective_function = make_fitness(
-        function=FairnessObjective(True).get_objective_function(), greater_is_better=False)
+        function=FairnessObjective(setup.fairness).get_objective_function(), greater_is_better=False)
 
     ######### Regressing ##########
     gp_regressor = SymbolicRegressor(
@@ -35,7 +35,7 @@ def run_particular_experiment(setup: ExperimentSetup):
         verbose=1
     )
     gp_regressor.fit(X_train, y_train)
-    print(f"Best symbolic solution: {gp_transformer._program}")
+    print(f"Best symbolic solution: {gp_regressor._program}")
 
     y_pred = gp_regressor.predict(X_test)
     print(f'R^2 score: {r2_score(y_test, y_pred):.2f}')

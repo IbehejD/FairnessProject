@@ -7,6 +7,7 @@ class ExperimentSetup():
         self.test_size = m['test_size']
         self.folder = m["folder"]
         self.dataset = m["dataset"]
+        self.fairness = m["fairness"]
 
         # regressor setup
         self.regressor_generations = m["regressor"]["generations"]
