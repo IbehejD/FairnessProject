@@ -22,6 +22,11 @@ def run_particular_experiment(setup: ExperimentSetup):
     gp_regressor = SymbolicRegressor(
         generations=setup.regressor_generations,
         population_size=setup.regressor_population_size,
+        tournament_size=setup.regressor_tournament_size,
+        parsimony_coefficient=setup.regressor_parsimony_coefficient,
+        p_crossover=setup.regressor_p_crossover,
+        p_subtree_mutation=setup.regressor_p_subtree_mutation,
+        # TODO it might need to be None (that is the default value, so delete the line)
         random_state=0,
         verbose=1
     )
@@ -29,6 +34,7 @@ def run_particular_experiment(setup: ExperimentSetup):
 
     y_pred = gp_regressor.predict(X_test)
     print(f'R^2 score: {r2_score(y_test, y_pred):.2f}')
+    # print(f'MAE: {}')
 
     # gp_features_train = gp_transformer.transform(X_train)
     # gp_features_test = gp_transformer.transform(X_test)
