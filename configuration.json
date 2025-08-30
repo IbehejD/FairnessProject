@@ -17,14 +17,18 @@
     "dataset": null,
     "transformer": {
         "generations": 100,
-        "population_size": 500
+        "population_size": 500,
+        "tournament_size": 5,
+        "parsimony_coefficient": 0.001,
+        "p_crossover": 0.9,
+        "p_subtree_mutation": 0.01
     },
     "regressor": {
         "generations": 100,
-        "population_size": 500
-    },
-    "tournament_size": 5,
-    "parsimony_coefficient": 0.001,
-    "p_crossover": 0.9,
-    "p_subtree_mutation": 0.01
+        "population_size": 500,
+        "tournament_size": 5,
+        "parsimony_coefficient": 0.001,
+        "p_crossover": 0.9,
+        "p_subtree_mutation": 0.01
+    }
 }
