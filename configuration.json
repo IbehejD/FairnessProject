@@ -14,7 +14,7 @@
         "min"
     ],
     "test_size": 0.2,
-    "dataset": null,
+    "dataset": "law",
     "transformer": {
         "generations": 20,
         "population_size": 2000
