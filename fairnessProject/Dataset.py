@@ -13,16 +13,34 @@ class Dataset():
             y = X[:, 0] * X[:, 1] + 0.5 * X[:, 2] - \
                 X[:, 3] + np.random.randn(500) * 0.1
         elif self.dataset == "law":
-            df = pd.read_csv('bar_pass_prediction.csv')
-            X = df['ugpa'].values
-            y = df[['lsat', 'sex']].values
-            
+            import os
+            if not os.path.exists('bar_pass_prediction.csv'):
+                print("Descargando LSAC dataset...")
+                url = 'https://storage.googleapis.com/lawschool_dataset/bar_pass_prediction.csv'
+                df = pd.read_csv(url)
+                df.to_csv('bar_pass_prediction.csv', index=False)
+                print("Dataset descargado!")
+            else:
+                df = pd.read_csv('bar_pass_prediction.csv')
+
+
+            df = df.head(1000)
+
+            df = df[['ugpa', 'lsat']].dropna()
+
+            X = df[['ugpa']].values
+            y = df['lsat'].values
+
+            print(f"Law dataset loaded: {X.shape[0]} samples")
+            print(f"UGPA range: {X.min():.2f} - {X.max():.2f}")
+            print(f"LSAT range: {y.min():.0f} - {y.max():.0f}")
+
         elif self.dataset == "parkinsons":
             df = pd.read_csv('parkinsons_updrs.csv')
             print(f"Parkinson's cargado: {df.shape}")
         
             # Split into train/test
         X_train, X_test, y_train, y_test = train_test_split(
-            X, y, test_size=self.test_size)
+            X, y, test_size=self.test_size, random_state=42)
 
         return X_train, X_test, y_train, y_test
