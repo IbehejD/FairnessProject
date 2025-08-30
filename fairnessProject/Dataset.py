@@ -15,11 +15,13 @@ class Dataset():
                 X[:, 3] + np.random.randn(500) * 0.1
         elif self.dataset == "law":
             df = pd.read_csv('./datasets/law_school/bar_pass_prediction.csv')
-            X = df['ugpa'].values
-            y = df[['lsat', 'sex']].values
+            df = df.dropna()
+            X = df[['ugpa', 'sex']].values
+            # X = df['ugpa'].values.reshape(-1, 1)
+            y = df['lsat'].values.reshape(-1, 1)
 
         elif self.dataset == "parkinsons":
-            df = pd.read_csv('./datasets/law_school/parkinsons_updrs.csv')
+            df = pd.read_csv('parkinsons_updrs.csv')
             print(f"Parkinson's cargado: {df.shape}")
 
             # Split into train/test

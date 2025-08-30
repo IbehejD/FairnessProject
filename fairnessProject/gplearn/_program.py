@@ -462,7 +462,7 @@ class _Program(object):
         y_pred = self.execute(X)
         if self.transformer:
             y_pred = self.transformer(y_pred)
-        raw_fitness = self.metric(y, y_pred, sample_weight)
+        raw_fitness = self.metric(X, y, y_pred, sample_weight)
 
         return raw_fitness
 
@@ -484,7 +484,11 @@ class _Program(object):
         if parsimony_coefficient is None:
             parsimony_coefficient = self.parsimony_coefficient
         penalty = parsimony_coefficient * len(self.program) * self.metric.sign
-        return self.raw_fitness_ - penalty
+        # Subtract penalty from each element if raw_fitness_ is a list or array
+        if isinstance(self.raw_fitness_, (list, np.ndarray)):
+            return [rf - penalty for rf in self.raw_fitness_]
+        else:
+            return self.raw_fitness_ - penalty
 
     def get_subtree(self, random_state, program=None):
         """Get a random subtree from the program.

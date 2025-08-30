@@ -59,11 +59,23 @@ def _parallel_evolve(n_programs, parents, X, y, sample_weight, seeds, params):
         """Find the fittest individual from a sub-population."""
         contenders = random_state.randint(0, len(parents), tournament_size)
         fitness = [parents[p].fitness_ for p in contenders]
-        if metric.greater_is_better:
-            parent_index = contenders[np.argmax(fitness)]
-        else:
-            parent_index = contenders[np.argmin(fitness)]
-        return parents[parent_index], parent_index
+
+        # Find indices of non-dominated solutions (Pareto front)
+        # A solution is non-dominated if no other solution is strictly better in all objectives
+        fitness = np.array(fitness)
+        n = len(fitness)
+        nondominated_indices = []
+        for i in range(n):
+            dominated = False
+            for j in range(n):
+                if i != j:
+                    # For minimization: strictly less in all objectives
+                    if np.all(fitness[j] <= fitness[i]) and np.any(fitness[j] < fitness[i]):
+                        dominated = True
+                        break
+            if not dominated:
+                nondominated_indices.append(contenders[i])
+        return parents[nondominated_indices[0]], nondominated_indices[0]
 
     # Build programs
     programs = []
@@ -248,16 +260,16 @@ class BaseSymbolic(BaseEstimator, metaclass=ABCMeta):
                 remaining_time = '{0:.2f}s'.format(remaining_time)
 
             oob_fitness = 'N/A'
-            line_format = '{:4d} {:8.2f} {:16g} {:8d} {:16g} {:>16} {:>10}'
+            line_format = '{:4d} {:8.2f} {:16g} {:8d} {} {:>16} {:>10}'
             if self.max_samples < 1.0:
                 oob_fitness = run_details['best_oob_fitness'][-1]
-                line_format = '{:4d} {:8.2f} {:16g} {:8d} {:16g} {:16g} {:>10}'
+                line_format = '{:4d} {:8.2f} {:16g} {:8d} {} {:16g} {:>10}'
 
             print(line_format.format(run_details['generation'][-1],
                                      run_details['average_length'][-1],
                                      run_details['average_fitness'][-1],
                                      run_details['best_length'][-1],
-                                     run_details['best_fitness'][-1],
+                                     str(run_details['best_fitness'][-1]),
                                      oob_fitness,
                                      remaining_time))
 
@@ -380,7 +392,7 @@ class BaseSymbolic(BaseEstimator, metaclass=ABCMeta):
                              '"grow", "full" and "half and half". Given %s.'
                              % self.init_method)
 
-        if not((isinstance(self.const_range, tuple) and
+        if not ((isinstance(self.const_range, tuple) and
                 len(self.const_range) == 2) or self.const_range is None):
             raise ValueError('const_range should be a tuple with length two, '
                              'or None.')
@@ -544,7 +556,7 @@ class BaseSymbolic(BaseEstimator, metaclass=ABCMeta):
                     break
             else:
                 best_fitness = fitness[np.argmin(fitness)]
-                if best_fitness <= self.stopping_criteria:
+                if best_fitness[0] <= self.stopping_criteria:
                     break
 
         if isinstance(self, TransformerMixin):

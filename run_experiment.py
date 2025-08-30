@@ -1,6 +1,7 @@
 
 from sklearn.metrics import r2_score
 from fairnessProject.gplearn.genetic import SymbolicTransformer, SymbolicRegressor
+from fairnessProject.gplearn.fitness import make_fitness
 from sklearn.model_selection import train_test_split
 import numpy as np
 import time
@@ -11,6 +12,7 @@ import sys
 from fairnessProject.ExperimentSetup import *
 from fairnessProject.Dataset import Dataset
 from fairnessProject.ExperimentSetup import ExperimentSetup
+from fairnessProject.fairness_objective import FairnessObjective
 
 
 def run_particular_experiment(setup: ExperimentSetup):
@@ -18,16 +20,22 @@ def run_particular_experiment(setup: ExperimentSetup):
         setup.dataset,
         setup.test_size).get_dataset()
 
+    objective_function = make_fitness(
+        function=FairnessObjective(True).get_objective_function(), greater_is_better=False)
+
     ######### Regressing ##########
     gp_transformer = SymbolicRegressor(
+        metric=objective_function,
         generations=setup.regressor_generations,
         population_size=setup.regressor_population_size,
         random_state=0,
         verbose=1
     )
     gp_transformer.fit(X_train, y_train)
+    print(f"Best symbolic solution: {gp_transformer._program}")
 
     y_pred = gp_transformer.predict(X_test)
+
     print(f'R^2 score: {r2_score(y_test, y_pred):.2f}')
 
     # gp_features_train = gp_transformer.transform(X_train)
@@ -53,6 +61,7 @@ def run_experiment():
 
     sec = int(round(end - start))
     x = str(timedelta(seconds=sec)).split(':')
+
     print(
         f'Done in {sec} seconds. Which is {x[0]} hours, {x[1]} minutes and {x[2]} seconds')
 
