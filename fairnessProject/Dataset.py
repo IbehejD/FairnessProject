@@ -21,14 +21,14 @@ class Dataset():
                 df.to_csv('bar_pass_prediction.csv', index=False)
                 print("Dataset descargado!")
             else:
-                df = pd.read_csv('bar_pass_prediction.csv')
+                df = pd.read_csv('/workspace/datasets/law_school/bar_pass_prediction.csv')
 
 
-            df = df.head(1000)
+            #df = df.head(10000)
 
-            df = df[['ugpa', 'lsat']].dropna()
+            df = df[['ugpa', 'lsat', 'sex']].dropna()
 
-            X = df[['ugpa']].values
+            X = df[['ugpa', 'sex']].values
             y = df['lsat'].values
 
             print(f"Law dataset loaded: {X.shape[0]} samples")
@@ -41,6 +41,6 @@ class Dataset():
         
             # Split into train/test
         X_train, X_test, y_train, y_test = train_test_split(
-            X, y, test_size=self.test_size, random_state=42)
+            X, y, test_size=self.test_size)
 
         return X_train, X_test, y_train, y_test

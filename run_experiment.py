@@ -1,4 +1,3 @@
-
 from sklearn.metrics import r2_score
 from gplearn.genetic import SymbolicTransformer, SymbolicRegressor
 from sklearn.model_selection import train_test_split
@@ -27,13 +26,14 @@ def run_particular_experiment(setup: ExperimentSetup):
         p_crossover=setup.regressor_p_crossover,
         p_subtree_mutation=setup.regressor_p_subtree_mutation,
         # TODO it might need to be None (that is the default value, so delete the line)
-        random_state=0,
+        random_state=None,
         verbose=1
     )
     gp_regressor.fit(X_train, y_train)
 
     y_pred = gp_regressor.predict(X_test)
     print(f'R^2 score: {r2_score(y_test, y_pred):.2f}')
+    print(f'Formula discovered: {gp_regressor._program}')
     # print(f'MAE: {}')
 
     # gp_features_train = gp_transformer.transform(X_train)
