@@ -5,30 +5,34 @@
         "sub",
         "mul",
         "div",
-        "sqrt",
-        "log",
-        "abs",
-        "neg",
-        "inv",
-        "max",
-        "min"
+        "sqrt",  
+        "log",  
+        "abs", 
+        "neg",  
+        "inv",  
+        "max",  
+        "min" 
     ],
     "test_size": 0.2,
-    "dataset": null,
+    "dataset": "law",
     "transformer": {
-        "generations": 100,
-        "population_size": 500,
+        "generations": 500,
+        "population_size": 20,
         "tournament_size": 5,
-        "parsimony_coefficient": 0.001,
+        "parsimony_coefficient": 0.1,
         "p_crossover": 0.9,
         "p_subtree_mutation": 0.01
     },
     "regressor": {
-        "generations": 100,
-        "population_size": 500,
+        "generations": 500,
+        "population_size": 20,
         "tournament_size": 5,
-        "parsimony_coefficient": 0.001,
+        "parsimony_coefficient": 0.01,
         "p_crossover": 0.9,
         "p_subtree_mutation": 0.01
     }
+    
+    
+    
+    
 }

@@ -1,4 +1,3 @@
-
 from sklearn.metrics import r2_score
 from gplearn.genetic import SymbolicTransformer, SymbolicRegressor
 from sklearn.model_selection import train_test_split
@@ -19,7 +18,7 @@ def run_particular_experiment(setup: ExperimentSetup):
         setup.test_size).get_dataset()
 
     ######### Regressing ##########
-    gp_transformer = SymbolicRegressor(
+    gp_regressor = SymbolicRegressor(
         generations=setup.regressor_generations,
         population_size=setup.regressor_population_size,
         tournament_size=setup.regressor_tournament_size,
@@ -29,10 +28,11 @@ def run_particular_experiment(setup: ExperimentSetup):
         random_state=None,  # Keep "None" so the seed changes each time
         verbose=1
     )
-    gp_transformer.fit(X_train, y_train)
+    gp_regressor.fit(X_train, y_train)
 
-    y_pred = gp_transformer.predict(X_test)
+    y_pred = gp_regressor.predict(X_test)
     print(f'R^2 score: {r2_score(y_test, y_pred):.2f}')
+    print(f'Formula discovered: {gp_regressor._program}')
     # print(f'MAE: {}')
 
     # gp_features_train = gp_transformer.transform(X_train)
