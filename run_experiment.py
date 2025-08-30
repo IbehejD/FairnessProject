@@ -26,8 +26,7 @@ def run_particular_experiment(setup: ExperimentSetup):
         parsimony_coefficient=setup.regressor_parsimony_coefficient,
         p_crossover=setup.regressor_p_crossover,
         p_subtree_mutation=setup.regressor_p_subtree_mutation,
-        # TODO it might need to be None (that is the default value, so delete the line)
-        random_state=0,
+        random_state=None,  # Keep "None" so the seed changes each time
         verbose=1
     )
     gp_transformer.fit(X_train, y_train)
