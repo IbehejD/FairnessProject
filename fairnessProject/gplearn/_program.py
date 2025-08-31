@@ -486,9 +486,11 @@ class _Program(object):
         penalty = parsimony_coefficient * len(self.program) * self.metric.sign
         # Subtract penalty from each element if raw_fitness_ is a list or array
         if isinstance(self.raw_fitness_, (list, np.ndarray)):
-            return [rf - penalty for rf in self.raw_fitness_]
+            self.raw_fitness_[0] -= penalty
         else:
-            return self.raw_fitness_ - penalty
+            self.raw_fitness_ -= penalty
+
+        return self.raw_fitness_
 
     def get_subtree(self, random_state, program=None):
         """Get a random subtree from the program.
