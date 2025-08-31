@@ -29,6 +29,8 @@ from .fitness import _fitness_map, _Fitness
 from .functions import _function_map, _Function, sig1 as sigmoid
 from .utils import _partition_estimators
 from .utils import check_random_state
+import os
+import csv
 
 __all__ = ['SymbolicRegressor', 'SymbolicClassifier', 'SymbolicTransformer']
 
@@ -296,6 +298,14 @@ class BaseSymbolic(BaseEstimator, metaclass=ABCMeta):
         """
         random_state = check_random_state(self.random_state)
 
+        csv_path = os.path.join("results", f"nondominated.csv")
+        with open(csv_path, mode="w", newline="") as csvfile:
+            writer = csv.writer(csvfile)
+            writer.writerow(["gen", "program_str", "fitness", "tpr_p",
+                             "tnr_p",
+                             "fpr_p",
+                             "fnr_p"])
+
         # Check arrays
         if sample_weight is not None:
             sample_weight = _check_sample_weight(sample_weight, X)
@@ -545,6 +555,8 @@ class BaseSymbolic(BaseEstimator, metaclass=ABCMeta):
                                 break
                     if not dominated:
                         nondominated_indices.append(i)
+                nondominated_programs = [population[i]
+                                         for i in nondominated_indices]
                 best_program = population[nondominated_indices[0]]
                 # best_program = population[np.argmin(fitness)]
 
@@ -559,6 +571,18 @@ class BaseSymbolic(BaseEstimator, metaclass=ABCMeta):
             self.run_details_['best_oob_fitness'].append(oob_fitness)
             generation_time = time() - start_time
             self.run_details_['generation_time'].append(generation_time)
+
+            # loging
+            # Ensure results directory exists
+            os.makedirs("results", exist_ok=True)
+
+            # Save nondominated programs to CSV
+            csv_path = os.path.join("results", f"nondominated.csv")
+            with open(csv_path, mode="a", newline="") as csvfile:
+                writer = csv.writer(csvfile)
+                for prog in nondominated_programs:
+                    writer.writerow(
+                        [gen, str(prog)]+prog.raw_fitness_)
 
             if self.verbose:
                 self._verbose_reporter(self.run_details_)
