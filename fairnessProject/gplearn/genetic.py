@@ -532,7 +532,21 @@ class BaseSymbolic(BaseEstimator, metaclass=ABCMeta):
             if self._metric.greater_is_better:
                 best_program = population[np.argmax(fitness)]
             else:
-                best_program = population[np.argmin(fitness)]
+                fitness = np.array(fitness)
+                n = len(fitness)
+                nondominated_indices = []
+                for i in range(n):
+                    dominated = False
+                    for j in range(n):
+                        if i != j:
+                            # For minimization: strictly less in all objectives
+                            if np.all(fitness[j] <= fitness[i]) and np.any(fitness[j] < fitness[i]):
+                                dominated = True
+                                break
+                    if not dominated:
+                        nondominated_indices.append(i)
+                best_program = population[nondominated_indices[0]]
+                # best_program = population[np.argmin(fitness)]
 
             self.run_details_['generation'].append(gen)
             self.run_details_['average_length'].append(np.mean(length))
@@ -555,9 +569,10 @@ class BaseSymbolic(BaseEstimator, metaclass=ABCMeta):
                 if best_fitness >= self.stopping_criteria:
                     break
             else:
-                best_fitness = fitness[np.argmin(fitness)]
-                if best_fitness[0] <= self.stopping_criteria:
-                    break
+                # best_fitness = fitness[np.argmin(fitness)]
+                # if best_fitness[0] <= self.stopping_criteria:
+                #     break
+                pass
 
         if isinstance(self, TransformerMixin):
             # Find the best individuals in the final generation
@@ -596,7 +611,21 @@ class BaseSymbolic(BaseEstimator, metaclass=ABCMeta):
             if self._metric.greater_is_better:
                 self._program = self._programs[-1][np.argmax(fitness)]
             else:
-                self._program = self._programs[-1][np.argmin(fitness)]
+                fitness = np.array(fitness)
+                n = len(fitness)
+                nondominated_indices = []
+                for i in range(n):
+                    dominated = False
+                    for j in range(n):
+                        if i != j:
+                            # For minimization: strictly less in all objectives
+                            if np.all(fitness[j] <= fitness[i]) and np.any(fitness[j] < fitness[i]):
+                                dominated = True
+                                break
+                    if not dominated:
+                        nondominated_indices.append(i)
+                self._program = self._programs[-1][nondominated_indices[0]]
+                # self._program = self._programs[-1][np.argmin(fitness)]
 
         return self
 
