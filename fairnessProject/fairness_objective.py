@@ -9,8 +9,8 @@ class FairnessObjective:
     @staticmethod
     def eoo(y, y_pred, sensitive):
         mask_pos = y == 1
-        group0 = (sensitive == 0) & mask_pos
-        group1 = (sensitive == 1) & mask_pos
+        group0 = (sensitive == 0) and mask_pos
+        group1 = (sensitive == 1) and mask_pos
         tpr0 = np.average(y_pred[group0] >= 0.5)
         tpr1 = np.average(y_pred[group1] >= 0.5)
         return abs(tpr0 - tpr1)
@@ -19,8 +19,17 @@ class FairnessObjective:
     def fitness(self, X, y, y_pred, w):
 
         rmse = mean_absolute_error(y, y_pred)
-        intervals_nb = 10
+        intervals_nb = 2
         if self.fairness:
+            tp_p = np.zeros(intervals_nb)
+            tn_p = np.zeros(intervals_nb)
+            fp_p = np.zeros(intervals_nb)
+            fn_p = np.zeros(intervals_nb)
+            tp_u = np.zeros(intervals_nb)
+            tn_u = np.zeros(intervals_nb)
+            fp_u = np.zeros(intervals_nb)
+            fn_u = np.zeros(intervals_nb)
+
             tpr_p = np.zeros(intervals_nb)
             tnr_p = np.zeros(intervals_nb)
             fpr_p = np.zeros(intervals_nb)
@@ -30,10 +39,10 @@ class FairnessObjective:
             fpr_u = np.zeros(intervals_nb)
             fnr_u = np.zeros(intervals_nb)
 
-            for i in range(intervals_nb):
+            for i in range(intervals_nb):  # !hardoced
                 # Calculate interval boundaries
-                start = i * 5
-                end = (i + 1) * 5
+                start = 11 + i * (48 - 11)/intervals_nb
+                end = 11 + (i+1) * (48 - 11)/intervals_nb
 
                 # Vectorized computation for each interval
                 y = np.asarray(y)
@@ -41,37 +50,40 @@ class FairnessObjective:
                 X = np.asarray(X)
                 sensitive = X[:, 1]
 
-                start = i * 5
-                end = (i + 1) * 5
-
-                in_interval_y = (y >= start) & (y < end)
-                in_interval_y_pred = (y_pred >= start) & (y_pred < end)
-
-                # For gender == 1 (privileged)
-                gender_p = sensitive == 1
-                # For gender != 1 (unprivileged)
-                gender_u = sensitive != 1
+                in_interval_y = ((y >= start) & (y < end))
+                in_interval_y_pred = ((y_pred >= start) & (y_pred < end))
+                gender = X[:, 1] == 1
 
                 # True Positive Rate
-                tpr_p[i] = np.sum(
-                    in_interval_y & in_interval_y_pred & gender_p)
-                tpr_u[i] = np.sum(
-                    in_interval_y & in_interval_y_pred & gender_u)
+                tp_p[i] = np.sum(
+                    in_interval_y & in_interval_y_pred & gender)
+                tp_u[i] = np.sum(
+                    in_interval_y & in_interval_y_pred & ~ gender)
                 # True Negative Rate
-                tnr_p[i] = np.sum(
-                    in_interval_y & ~in_interval_y_pred & gender_p)
-                tnr_u[i] = np.sum(
-                    in_interval_y & ~in_interval_y_pred & gender_u)
+                tn_p[i] = np.sum(
+                    ~ in_interval_y & ~ in_interval_y_pred & gender)
+                tn_u[i] = np.sum(
+                    ~in_interval_y & ~ in_interval_y_pred & ~ gender)
                 # False Positive Rate
-                fpr_p[i] = np.sum(~in_interval_y & ~
-                                  in_interval_y_pred & gender_p)
-                fpr_u[i] = np.sum(~in_interval_y & ~
-                                  in_interval_y_pred & gender_u)
+                fp_p[i] = np.sum(~ in_interval_y &
+                                 in_interval_y_pred & gender)
+                fp_u[i] = np.sum(~ in_interval_y &
+                                 in_interval_y_pred & ~ gender)
                 # False Negative Rate
-                fnr_p[i] = np.sum(
-                    ~in_interval_y & in_interval_y_pred & gender_p)
-                fnr_u[i] = np.sum(
-                    ~in_interval_y & in_interval_y_pred & gender_u)
+                fn_p[i] = np.sum(
+                    in_interval_y & ~in_interval_y_pred & gender)
+                fn_u[i] = np.sum(
+                    in_interval_y & ~in_interval_y_pred & ~ gender)
+
+            tpr_p = tp_p / (tp_p + fn_p)
+            tnr_p = tn_p / (tn_p + fp_p)
+            fpr_p = fp_p / (fp_p + tn_p)
+            fnr_p = fn_p / (fn_p + tp_p)
+            tpr_u = tp_u / (tp_u + fn_u)
+            tnr_u = tn_u / (tn_u + fp_u)
+            fpr_u = fp_u / (fp_u + tn_u)
+            fnr_u = fn_u / (fn_u + tp_u)
+
             return [
                 rmse,
                 np.abs(np.average(tpr_p) - np.average(tpr_u)),
