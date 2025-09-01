@@ -20,7 +20,7 @@ def run_particular_experiment(setup: ExperimentSetup):
         setup.test_size).get_dataset()
 
     objective_function = make_fitness(
-        function=FairnessObjective(setup.fairness).get_objective_function(), greater_is_better=False)
+        function=FairnessObjective(setup.fairness, setup.interval_nb).get_objective_function(), greater_is_better=False)
 
     ######### Regressing ##########
     gp_regressor = SymbolicRegressor(

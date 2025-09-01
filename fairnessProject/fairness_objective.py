@@ -3,8 +3,9 @@ from sklearn.metrics import mean_squared_error, mean_absolute_error
 
 
 class FairnessObjective:
-    def __init__(self, fairness):
+    def __init__(self, fairness, interval_nb):
         self.fairness = fairness
+        self.interval_nb = interval_nb
 
     @staticmethod
     def eoo(y, y_pred, sensitive):
@@ -19,7 +20,7 @@ class FairnessObjective:
     def fitness(self, X, y, y_pred, w):
 
         rmse = mean_absolute_error(y, y_pred)
-        intervals_nb = 2
+        intervals_nb = self.interval_nb
         if self.fairness:
             tp_p = np.zeros(intervals_nb)
             tn_p = np.zeros(intervals_nb)
@@ -86,7 +87,7 @@ class FairnessObjective:
 
             return [
                 rmse,
-                np.abs(np.average(tpr_p) - np.average(tpr_u)),
+
                 np.abs(np.average(tnr_p) - np.average(tnr_u)),
                 np.abs(np.average(fpr_p) - np.average(fpr_u)),
                 np.abs(np.average(fnr_p) - np.average(fnr_u)),
