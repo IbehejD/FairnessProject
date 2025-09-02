@@ -15,8 +15,9 @@
     ],
     "test_size": 0.2,
     "dataset": "law",
-    "fairness": false,
+    "fairness": true,
     "interval_nb": 5,
+    "include_protected": false,
     "transformer": {
         "generations": 500,
         "population_size": 20,

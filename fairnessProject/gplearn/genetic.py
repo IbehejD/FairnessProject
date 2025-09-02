@@ -37,7 +37,7 @@ __all__ = ['SymbolicRegressor', 'SymbolicClassifier', 'SymbolicTransformer']
 MAX_INT = np.iinfo(np.int32).max
 
 
-def _parallel_evolve(n_programs, parents, X, y, sample_weight, seeds, params):
+def _parallel_evolve(n_programs, parents, X, X_protected, y, sample_weight, seeds, params):
     """Private function used to build a batch of programs within a job."""
     n_samples, n_features = X.shape
     # Unpack parameters
@@ -61,17 +61,18 @@ def _parallel_evolve(n_programs, parents, X, y, sample_weight, seeds, params):
         """Find the fittest individual from a sub-population."""
         contenders = random_state.randint(0, len(parents), tournament_size)
         fitness = np.array([parents[p].fitness_ for p in contenders])
-        domination = np.zeros(len(fitness)) 
+        domination = np.zeros(len(fitness))
 
-        for i,_ in enumerate(fitness):
-            for j,_ in enumerate(fitness):
+        for i, _ in enumerate(fitness):
+            for j, _ in enumerate(fitness):
                 if domination[j] or i == j:
                     continue
                 if np.all(fitness[j] <= fitness[i]) and np.any(fitness[j] < fitness[i]):
                     domination[i] = 1
                     break
 
-        nondominated_indices = [p for i, p in enumerate(contenders) if domination[i] == 0]
+        nondominated_indices = [p for i, p in enumerate(
+            contenders) if domination[i] == 0]
         return parents[nondominated_indices[0]], nondominated_indices[0]
 
     # Build programs
@@ -153,10 +154,12 @@ def _parallel_evolve(n_programs, parents, X, y, sample_weight, seeds, params):
         curr_sample_weight[not_indices] = 0
         oob_sample_weight[indices] = 0
 
-        program.raw_fitness_ = program.raw_fitness(X, y, curr_sample_weight)
+        program.raw_fitness_ = program.raw_fitness(X,
+                                                   X_protected, y, curr_sample_weight)
         if max_samples < n_samples:
             # Calculate OOB fitness
-            program.oob_fitness_ = program.raw_fitness(X, y, oob_sample_weight)
+            program.oob_fitness_ = program.raw_fitness(X,
+                                                       X_protected, y, oob_sample_weight)
 
         programs.append(program)
 
@@ -270,7 +273,7 @@ class BaseSymbolic(BaseEstimator, metaclass=ABCMeta):
                                      oob_fitness,
                                      remaining_time))
 
-    def fit(self, X, y, sample_weight=None):
+    def fit(self, X, X_protected, y, sample_weight=None):
         """Fit the Genetic Program according to X, y.
 
         Parameters
@@ -300,7 +303,6 @@ class BaseSymbolic(BaseEstimator, metaclass=ABCMeta):
                              "tnr_p",
                              "fpr_p",
                              "fnr_p"])
-
         # Check arrays
         if sample_weight is not None:
             sample_weight = _check_sample_weight(sample_weight, X)
@@ -495,6 +497,7 @@ class BaseSymbolic(BaseEstimator, metaclass=ABCMeta):
                 delayed(_parallel_evolve)(n_programs[i],
                                           parents,
                                           X,
+                                          X_protected,
                                           y,
                                           sample_weight,
                                           seeds[starts[i]:starts[i + 1]],
@@ -900,7 +903,7 @@ class SymbolicRegressor(BaseSymbolic, RegressorMixin):
             return self.__repr__()
         return self._program.__str__()
 
-    def predict(self, X):
+    def predict(self, X, X_protected):
         """Perform regression on test vectors X.
 
         Parameters
@@ -1227,7 +1230,7 @@ class SymbolicClassifier(BaseSymbolic, ClassifierMixin):
         proba = np.vstack([1 - proba, proba]).T
         return proba
 
-    def predict(self, X):
+    def predict(self, X,  X_protected):
         """Predict classes on test vectors X.
 
         Parameters

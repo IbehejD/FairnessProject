@@ -11,16 +11,17 @@ import sys
 from fairnessProject.ExperimentSetup import *
 from fairnessProject.Dataset import Dataset
 from fairnessProject.ExperimentSetup import ExperimentSetup
-from fairnessProject.fairness_objective import FairnessObjective
+from fairnessProject.fairness_objective import get_objective_function
 
 
 def run_particular_experiment(setup: ExperimentSetup):
-    X_train, X_test, y_train, y_test = Dataset(
+    X_train, X_train_protected, X_test, X_test_protected, y_train, y_test = Dataset(
         setup.dataset,
-        setup.test_size).get_dataset()
+        setup.test_size,
+        setup.include_protected).get_dataset()
 
     objective_function = make_fitness(
-        function=FairnessObjective(setup.fairness, setup.interval_nb).get_objective_function(), greater_is_better=False)
+        function=get_objective_function(setup.interval_nb, setup.fairness), greater_is_better=False)
 
     ######### Regressing ##########
     gp_regressor = SymbolicRegressor(
@@ -34,10 +35,10 @@ def run_particular_experiment(setup: ExperimentSetup):
         random_state=None,  # Keep "None" so the seed changes each time
         verbose=1
     )
-    gp_regressor.fit(X_train, y_train)
+    gp_regressor.fit(X_train, X_train_protected, y_train)
     print(f"Best symbolic solution: {gp_regressor._program}")
 
-    y_pred = gp_regressor.predict(X_test)
+    y_pred = gp_regressor.predict(X_test, X_test_protected)
     print(f'MAE score: {mean_absolute_error(y_test, y_pred):.2f}')
     print(f'Formula discovered: {gp_regressor._program}')
     # print(f'MAE: {}')

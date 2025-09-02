@@ -438,7 +438,7 @@ class _Program(object):
         """Get the indices used to measure the program's fitness."""
         return self.get_all_indices()[0]
 
-    def raw_fitness(self, X, y, sample_weight):
+    def raw_fitness(self, X, X_protected, y, sample_weight):
         """Evaluate the raw fitness of the program according to X, y.
 
         Parameters
@@ -462,7 +462,8 @@ class _Program(object):
         y_pred = self.execute(X)
         if self.transformer:
             y_pred = self.transformer(y_pred)
-        raw_fitness = self.metric(X, y, y_pred, sample_weight)
+        raw_fitness = self.metric(np.array(X_protected, dtype=np.float64), np.array(
+            y, dtype=np.float64), np.array(y_pred, dtype=np.float64), np.array(sample_weight, dtype=np.float64))
 
         return raw_fitness
 

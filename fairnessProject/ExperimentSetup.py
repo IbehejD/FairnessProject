@@ -9,6 +9,7 @@ class ExperimentSetup():
         self.dataset = m["dataset"]
         self.fairness = m["fairness"]
         self.interval_nb = m["interval_nb"]
+        self.include_protected = m["include_protected"]
 
         # regressor setup
         self.regressor_generations = m["regressor"]["generations"]

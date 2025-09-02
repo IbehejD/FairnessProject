@@ -1,101 +1,65 @@
 import numpy as np
-from sklearn.metrics import mean_squared_error, mean_absolute_error
+from sklearn.metrics import mean_absolute_error
+from numba import njit
 
 
-class FairnessObjective:
-    def __init__(self, fairness, interval_nb):
-        self.fairness = fairness
-        self.interval_nb = interval_nb
-
-    @staticmethod
-    def eoo(y, y_pred, sensitive):
-        mask_pos = y == 1
-        group0 = (sensitive == 0) and mask_pos
-        group1 = (sensitive == 1) and mask_pos
-        tpr0 = np.average(y_pred[group0] >= 0.5)
-        tpr1 = np.average(y_pred[group1] >= 0.5)
-        return abs(tpr0 - tpr1)
-
-    @staticmethod
-    def fitness(self, X, y, y_pred, w):
-
-        rmse = mean_absolute_error(y, y_pred)
-        intervals_nb = self.interval_nb
-        if self.fairness:
-            tp_p = np.zeros(intervals_nb)
-            tn_p = np.zeros(intervals_nb)
-            fp_p = np.zeros(intervals_nb)
-            fn_p = np.zeros(intervals_nb)
-            tp_u = np.zeros(intervals_nb)
-            tn_u = np.zeros(intervals_nb)
-            fp_u = np.zeros(intervals_nb)
-            fn_u = np.zeros(intervals_nb)
-
-            tpr_p = np.zeros(intervals_nb)
-            tnr_p = np.zeros(intervals_nb)
-            fpr_p = np.zeros(intervals_nb)
-            fnr_p = np.zeros(intervals_nb)
-            tpr_u = np.zeros(intervals_nb)
-            tnr_u = np.zeros(intervals_nb)
-            fpr_u = np.zeros(intervals_nb)
-            fnr_u = np.zeros(intervals_nb)
-
-            for i in range(intervals_nb):  # !hardoced
-                # Calculate interval boundaries
-                start = 11 + i * (48 - 11)/intervals_nb
-                end = 11 + (i+1) * (48 - 11)/intervals_nb
-
-                # Vectorized computation for each interval
-                y = np.asarray(y)
-                y_pred = np.asarray(y_pred)
-                X = np.asarray(X)
-                sensitive = X[:, 1]
-
-                in_interval_y = ((y >= start) & (y < end))
-                in_interval_y_pred = ((y_pred >= start) & (y_pred < end))
-                gender = X[:, 1] == 1
-
-                # True Positive Rate
-                tp_p[i] = np.sum(
-                    in_interval_y & in_interval_y_pred & gender)
-                tp_u[i] = np.sum(
-                    in_interval_y & in_interval_y_pred & ~ gender)
-                # True Negative Rate
-                tn_p[i] = np.sum(
-                    ~ in_interval_y & ~ in_interval_y_pred & gender)
-                tn_u[i] = np.sum(
-                    ~in_interval_y & ~ in_interval_y_pred & ~ gender)
-                # False Positive Rate
-                fp_p[i] = np.sum(~ in_interval_y &
-                                 in_interval_y_pred & gender)
-                fp_u[i] = np.sum(~ in_interval_y &
-                                 in_interval_y_pred & ~ gender)
-                # False Negative Rate
-                fn_p[i] = np.sum(
-                    in_interval_y & ~in_interval_y_pred & gender)
-                fn_u[i] = np.sum(
-                    in_interval_y & ~in_interval_y_pred & ~ gender)
-
-            tpr_p = tp_p / (tp_p + fn_p)
-            tnr_p = tn_p / (tn_p + fp_p)
-            fpr_p = fp_p / (fp_p + tn_p)
-            fnr_p = fn_p / (fn_p + tp_p)
-            tpr_u = tp_u / (tp_u + fn_u)
-            tnr_u = tn_u / (tn_u + fp_u)
-            fpr_u = fp_u / (fp_u + tn_u)
-            fnr_u = fn_u / (fn_u + tp_u)
-
-            return [
-                rmse,
-
-                np.abs(np.average(tnr_p) - np.average(tnr_u)),
-                np.abs(np.average(fpr_p) - np.average(fpr_u)),
-                np.abs(np.average(fnr_p) - np.average(fnr_u)),
-            ]
+def fitness(X_protected, y, y_pred, interval_nb, fairness):
+    rmse = np.mean(np.abs(y - y_pred))
+    intervals_nb = interval_nb
+    if fairness:
+        # Prepare protected mask
+        if X_protected.ndim == 2 and X_protected.shape[1] > 2:
+            protected = np.all(X_protected, axis=1)
         else:
-            return [
-                rmse
-            ]
+            protected = X_protected
 
-    def get_objective_function(self):
-        return lambda X, y, y_pred, w: FairnessObjective.fitness(self, X, y, y_pred, w)
+        # Prepare interval bins and assign each sample to an interval
+        bins = np.linspace(11, 48, intervals_nb + 1)
+        y_bins = np.digitize(y, bins) - 1
+        y_pred_bins = np.digitize(y_pred, bins) - 1
+
+        # Prepare masks for all intervals at once (shape: [n_samples, intervals_nb])
+        idx = np.arange(intervals_nb)
+        in_interval_y = (y_bins[:, None] == idx)
+        in_interval_y_pred = (y_pred_bins[:, None] == idx)
+
+        # Calculate metrics for all intervals at once (vectorized)
+        tp_p = np.count_nonzero(
+            in_interval_y & in_interval_y_pred & protected, axis=0)
+        tp_u = np.count_nonzero(
+            in_interval_y & in_interval_y_pred & ~protected, axis=0)
+        tn_p = np.count_nonzero(
+            ~in_interval_y & ~in_interval_y_pred & protected, axis=0)
+        tn_u = np.count_nonzero(
+            ~in_interval_y & ~in_interval_y_pred & ~protected, axis=0)
+        fp_p = np.count_nonzero(
+            ~in_interval_y & in_interval_y_pred & protected, axis=0)
+        fp_u = np.count_nonzero(
+            ~in_interval_y & in_interval_y_pred & ~protected, axis=0)
+        fn_p = np.count_nonzero(
+            in_interval_y & ~in_interval_y_pred & protected, axis=0)
+        fn_u = np.count_nonzero(
+            in_interval_y & ~in_interval_y_pred & ~protected, axis=0)
+
+        # Avoid division by zero
+        tpr_p = tp_p / np.maximum(tp_p + fn_p, 1)
+        tnr_p = tn_p / np.maximum(tn_p + fp_p, 1)
+        fpr_p = fp_p / np.maximum(fp_p + tn_p, 1)
+        fnr_p = fn_p / np.maximum(fn_p + tp_p, 1)
+        tpr_u = tp_u / np.maximum(tp_u + fn_u, 1)
+        tnr_u = tn_u / np.maximum(tn_u + fp_u, 1)
+        fpr_u = fp_u / np.maximum(fp_u + tn_u, 1)
+        fnr_u = fn_u / np.maximum(fn_u + tp_u, 1)
+
+        return [
+            rmse,
+            np.abs(np.average(tnr_p) - np.average(tnr_u)),
+            np.abs(np.average(fpr_p) - np.average(fpr_u)),
+            np.abs(np.average(fnr_p) - np.average(fnr_u)),
+        ]
+    else:
+        return [rmse]
+
+
+def get_objective_function(interval_nb, fairness):
+    return lambda X, y, y_pred, w: fitness(np.array(X, dtype=np.bool_), np.array(y, dtype=np.float64), np.array(y_pred, dtype=np.float64), np.int(interval_nb), np.bool_(fairness))

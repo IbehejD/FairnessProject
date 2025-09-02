@@ -4,11 +4,18 @@ import pandas as pd
 
 
 class Dataset():
-    def __init__(self, dataset: str, test_size: float):
+    def __init__(self, dataset: str, test_size: float, include_protected):
         self.dataset = dataset
         self.test_size = test_size
+        self.include_protected = include_protected
 
     def get_dataset(self) -> list[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+        def ensure_column_2d(x):
+            x = np.asarray(x)
+            if x.ndim == 1:
+                return x.reshape(-1, 1)
+            return x
+
         if self.dataset is None:
             X = np.random.rand(500, 4)     # 500 samples, 4 features
             y = X[:, 0] * X[:, 1] + 0.5 * X[:, 2] - \
@@ -16,8 +23,14 @@ class Dataset():
         elif self.dataset == "law":
             df = pd.read_csv('./datasets/law_school/bar_pass_prediction.csv')
             df = df.dropna()
-            X = df[['ugpa', 'sex']].values
-            y = df['lsat'].values.reshape(-1, 1)
+            # X = df['sex'].values.reshape(-1, 1)
+            X = df[['ugpa', 'sex']]
+            X['sex'] = X['sex'] == 1
+
+            y = df['lsat']
+
+            X = ensure_column_2d(X)
+            y = ensure_column_2d(y)
 
             print(f"Law dataset loaded: {X.shape[0]} samples")
             print(f"UGPA range: {X.min():.2f} - {X.max():.2f}")
@@ -31,4 +44,13 @@ class Dataset():
         X_train, X_test, y_train, y_test = train_test_split(
             X, y, test_size=self.test_size)
 
-        return X_train, X_test, y_train, y_test
+        if self.include_protected:
+            X_train_protected = ensure_column_2d(X_train[:, 1:])
+            X_test_protected = ensure_column_2d(X_test[:, 1:])
+        else:
+            X_train, X_train_protected = ensure_column_2d(
+                X_train[:, 0]), ensure_column_2d(X_train[:, 1:])
+            X_test, X_test_protected = ensure_column_2d(
+                X_test[:, 0]), ensure_column_2d(X_test[:, 1:])
+
+        return X_train, X_train_protected, X_test, X_test_protected, y_train, y_test
