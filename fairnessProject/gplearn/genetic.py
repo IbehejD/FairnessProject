@@ -60,23 +60,18 @@ def _parallel_evolve(n_programs, parents, X, y, sample_weight, seeds, params):
     def _tournament():
         """Find the fittest individual from a sub-population."""
         contenders = random_state.randint(0, len(parents), tournament_size)
-        fitness = [parents[p].fitness_ for p in contenders]
+        fitness = np.array([parents[p].fitness_ for p in contenders])
+        domination = np.zeros(len(fitness)) 
 
-        # Find indices of non-dominated solutions (Pareto front)
-        # A solution is non-dominated if no other solution is strictly better in all objectives
-        fitness = np.array(fitness)
-        n = len(fitness)
-        nondominated_indices = []
-        for i in range(n):
-            dominated = False
-            for j in range(n):
-                if i != j:
-                    # For minimization: strictly less in all objectives
-                    if np.all(fitness[j] <= fitness[i]) and np.any(fitness[j] < fitness[i]):
-                        dominated = True
-                        break
-            if not dominated:
-                nondominated_indices.append(contenders[i])
+        for i,_ in enumerate(fitness):
+            for j,_ in enumerate(fitness):
+                if domination[j] or i == j:
+                    continue
+                if np.all(fitness[j] <= fitness[i]) and np.any(fitness[j] < fitness[i]):
+                    domination[i] = 1
+                    break
+
+        nondominated_indices = [p for i, p in enumerate(contenders) if domination[i] == 0]
         return parents[nondominated_indices[0]], nondominated_indices[0]
 
     # Build programs
