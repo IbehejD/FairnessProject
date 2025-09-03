@@ -1,5 +1,5 @@
 from sklearn.metrics import mean_squared_error, mean_absolute_error
-from fairnessProject.gplearn.genetic import SymbolicTransformer, SymbolicRegressor
+from fairnessProject.gplearn.genetic import SymbolicRegressor
 from fairnessProject.gplearn.fitness import make_fitness
 from sklearn.model_selection import train_test_split
 import numpy as np
@@ -33,7 +33,8 @@ def run_particular_experiment(setup: ExperimentSetup):
         p_crossover=setup.regressor_p_crossover,
         p_subtree_mutation=setup.regressor_p_subtree_mutation,
         random_state=None,  # Keep "None" so the seed changes each time
-        verbose=1
+        verbose=1,
+        setup=setup
     )
     gp_regressor.fit(X_train, X_train_protected, y_train)
     print(f"Best symbolic solution: {gp_regressor._program}")
