@@ -1,6 +1,5 @@
 import numpy as np
 from sklearn.metrics import mean_absolute_error
-from numba import njit
 
 
 def fitness(X_protected, y, y_pred, interval_nb, fairness):
