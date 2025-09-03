@@ -26,15 +26,15 @@ def run_particular_experiment(setup: ExperimentSetup):
     ######### Regressing ##########
     gp_regressor = SymbolicRegressor(
         metric=objective_function,
-        generations=setup.regressor_generations,
-        population_size=setup.regressor_population_size,
-        tournament_size=setup.regressor_tournament_size,
-        parsimony_coefficient=setup.regressor_parsimony_coefficient,
-        p_crossover=setup.regressor_p_crossover,
-        p_subtree_mutation=setup.regressor_p_subtree_mutation,
+        generations=setup.generations,
+        population_size=setup.population_size,
+        tournament_size=setup.tournament_size,
+        parsimony_coefficient=setup.parsimony_coefficient,
+        p_crossover=setup.p_crossover,
+        p_subtree_mutation=setup.p_subtree_mutation,
         random_state=None,  # Keep "None" so the seed changes each time
         verbose=1,
-        setup=setup
+        folder=setup.folder
     )
     gp_regressor.fit(X_train, X_train_protected, y_train)
     print(f"Best symbolic solution: {gp_regressor._program}")

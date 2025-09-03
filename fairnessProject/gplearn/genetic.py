@@ -204,7 +204,7 @@ class BaseSymbolic(BaseEstimator, metaclass=ABCMeta):
                  n_jobs=1,
                  verbose=0,
                  random_state=None,
-                 setup=None):
+                 folder=None):
 
         self.population_size = population_size
         self.hall_of_fame = hall_of_fame
@@ -232,7 +232,7 @@ class BaseSymbolic(BaseEstimator, metaclass=ABCMeta):
         self.n_jobs = n_jobs
         self.verbose = verbose
         self.random_state = random_state
-        self.setup = setup
+        self.folder = folder
 
     def _verbose_reporter(self, run_details=None):
         """A report of the progress of the evolution process.
@@ -297,9 +297,9 @@ class BaseSymbolic(BaseEstimator, metaclass=ABCMeta):
 
         """
         random_state = check_random_state(self.random_state)
-        os.makedirs("results/"+self.setup.folder, exist_ok=True)
+        os.makedirs("results/"+self.folder, exist_ok=True)
         csv_path = os.path.join(
-            "results/"+self.setup.folder, f"nondominated.csv")
+            "results/"+self.folder, f"nondominated.csv")
         with open(csv_path, mode="w", newline="") as csvfile:
             writer = csv.writer(csvfile)
             writer.writerow(["gen", "program_str", "fitness", "tpr_p",
@@ -575,10 +575,10 @@ class BaseSymbolic(BaseEstimator, metaclass=ABCMeta):
 
             # loging
             # Ensure results directory exists
-            os.makedirs("results/"+self.setup.folder, exist_ok=True)
+            os.makedirs("results/"+self.folder, exist_ok=True)
             # Save nondominated programs to CSV
             csv_path = os.path.join(
-                "results/"+self.setup.folder, f"nondominated.csv")
+                "results/"+self.folder, f"nondominated.csv")
             with open(csv_path, mode="a", newline="") as csvfile:
                 writer = csv.writer(csvfile)
                 for prog in nondominated_programs:
@@ -876,7 +876,7 @@ class SymbolicRegressor(BaseSymbolic, RegressorMixin):
                  n_jobs=1,
                  verbose=0,
                  random_state=None,
-                 setup=None):
+                 folder=None):
         super(SymbolicRegressor, self).__init__(
             population_size=population_size,
             generations=generations,
@@ -900,7 +900,7 @@ class SymbolicRegressor(BaseSymbolic, RegressorMixin):
             n_jobs=n_jobs,
             verbose=verbose,
             random_state=random_state,
-            setup=setup)
+            folder=folder)
 
     def __str__(self):
         """Overloads `print` output of the object to resemble a LISP tree."""
