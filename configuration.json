@@ -14,7 +14,11 @@
         "min"
     ],
     "dataset": "law",
-    "fairness": true,
+    "fairness_criteria": [
+        "eoo",
+        "eo",
+        "abad"
+    ],
     "include_protected": false,
     "interval_nb": 5,
     "test_size": 0.2,

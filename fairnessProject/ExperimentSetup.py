@@ -7,7 +7,7 @@ class ExperimentSetup():
         self.test_size = m['test_size']
         self.folder = m["folder"]
         self.dataset = m["dataset"]
-        self.fairness = m["fairness"]
+        self.fairness_criteria = m["fairness_criteria"]
         self.interval_nb = m["interval_nb"]
         self.include_protected = m["include_protected"]
 

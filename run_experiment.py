@@ -21,7 +21,7 @@ def run_particular_experiment(setup: ExperimentSetup):
         setup.include_protected).get_dataset()
 
     objective_function = make_fitness(
-        function=get_objective_function(setup.interval_nb, setup.fairness), greater_is_better=False)
+        function=get_objective_function(setup.interval_nb, setup.fairness_criteria), greater_is_better=False)
 
     ######### Regressing ##########
     gp_regressor = SymbolicRegressor(
