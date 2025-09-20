@@ -17,7 +17,8 @@
     "fairness_criteria": [
         "eoo",
         "eo",
-        "abad"
+        "abad",
+        "mae_diff"
     ],
     "include_protected": false,
     "interval_nb": 5,
