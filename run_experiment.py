@@ -14,7 +14,7 @@ from fairnessProject.ExperimentSetup import ExperimentSetup
 from fairnessProject.fairness_objective import get_objective_function
 
 
-def run_particular_experiment(setup: ExperimentSetup):
+def run_particular_experiment(setup: ExperimentSetup, run: int):
     X_train, X_train_protected, X_test, X_test_protected, y_train, y_test = Dataset(
         setup.dataset,
         setup.test_size,
@@ -32,9 +32,9 @@ def run_particular_experiment(setup: ExperimentSetup):
         parsimony_coefficient=setup.parsimony_coefficient,
         p_crossover=setup.p_crossover,
         p_subtree_mutation=setup.p_subtree_mutation,
-        random_state=None,  # Keep "None" so the seed changes each time
+        random_state=run,  # Keep "None" so the seed changes each time
         verbose=1,
-        folder=setup.folder
+        folder=setup.folder+"_"+str(run)
     )
     gp_regressor.fit(X_train, X_train_protected, y_train)
     print(f"Best symbolic solution: {gp_regressor._program}")
@@ -60,16 +60,17 @@ def run_experiment():
 
     setup = ExperimentSetup(m)
 
-    print(f'Running with config {m} ...')
-    start = time.process_time()
-    run_particular_experiment(setup)
-    end = time.process_time()
+    for run in range(setup.n_runs):
+        print(f'Running with config {m} ...')
+        start = time.process_time()
+        run_particular_experiment(setup, run)
+        end = time.process_time()
 
-    sec = int(round(end - start))
-    x = str(timedelta(seconds=sec)).split(':')
+        sec = int(round(end - start))
+        x = str(timedelta(seconds=sec)).split(':')
 
-    print(
-        f'Done in {sec} seconds. Which is {x[0]} hours, {x[1]} minutes and {x[2]} seconds')
+        print(
+            f'Done in {sec} seconds. Which is {x[0]} hours, {x[1]} minutes and {x[2]} seconds')
 
 
 if __name__ == "__main__":

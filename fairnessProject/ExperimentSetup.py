@@ -3,6 +3,7 @@ class ExperimentSetup():
 
     def __init__(self, m: dict):
         # common setup
+        self.n_runs = m['n_runs']
         self.function_set = m['function_set']
         self.test_size = m['test_size']
         self.folder = m["folder"]

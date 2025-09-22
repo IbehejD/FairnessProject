@@ -20,6 +20,7 @@
         "abad",
         "mae_diff"
     ],
+    "n_runs": 5,
     "include_protected": false,
     "interval_nb": 5,
     "test_size": 0.2,
