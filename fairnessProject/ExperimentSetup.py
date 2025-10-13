@@ -19,3 +19,6 @@ class ExperimentSetup():
         self.parsimony_coefficient = m["parsimony_coefficient"]
         self.p_crossover = m["p_crossover"]
         self.p_subtree_mutation = m["p_subtree_mutation"]
+        self.p_hoist_mutation = m["p_hoist_mutation"]
+        self.p_point_mutation = m["p_point_mutation"]
+        self.p_point_replace = m["p_point_replace"]

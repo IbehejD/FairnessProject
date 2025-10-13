@@ -31,6 +31,9 @@ def run_particular_experiment(setup: ExperimentSetup, run: int):
         tournament_size=setup.tournament_size,
         parsimony_coefficient=setup.parsimony_coefficient,
         p_crossover=setup.p_crossover,
+        p_hoist_mutation=setup.p_hoist_mutation,
+        p_point_mutation=setup.p_point_mutation,
+        p_point_replace=setup.p_point_replace,
         p_subtree_mutation=setup.p_subtree_mutation,
         random_state=run,  # Keep "None" so the seed changes each time
         verbose=1,
