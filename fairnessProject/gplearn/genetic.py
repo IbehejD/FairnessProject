@@ -302,7 +302,7 @@ class BaseSymbolic(BaseEstimator, metaclass=ABCMeta):
             "results/"+self.folder, f"nondominated.csv")
         with open(csv_path, mode="w", newline="") as csvfile:
             writer = csv.writer(csvfile)
-            writer.writerow(["gen", "program_str", "fitness", "tpr_p",
+            writer.writerow(["gen", "length", "program_str", "fitness", "tpr_p",
                              "tnr_p",
                              "fpr_p",
                              "fnr_p"])
@@ -583,7 +583,7 @@ class BaseSymbolic(BaseEstimator, metaclass=ABCMeta):
                 writer = csv.writer(csvfile)
                 for prog in nondominated_programs:
                     writer.writerow(
-                        [gen, str(prog)]+prog.raw_fitness_)
+                        [gen, prog.length_, str(prog)]+prog.raw_fitness_)
 
             if self.verbose:
                 self._verbose_reporter(self.run_details_)
