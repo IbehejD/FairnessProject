@@ -1,0 +1,36 @@
+{
+    "folder": "point_replace_005",
+    "function_set": [
+        "add",
+        "sub",
+        "mul",
+        "div",
+        "sqrt",
+        "log",
+        "abs",
+        "neg",
+        "inv",
+        "max",
+        "min"
+    ],
+    "dataset": "law",
+    "fairness_criteria": [
+        "eoo",
+        "eo",
+        "abad",
+        "mae_diff"
+    ],
+    "n_runs": 5,
+    "include_protected": true,
+    "interval_nb": 5,
+    "test_size": 0.2,
+    "generations": 700,
+    "population_size": 50,
+    "tournament_size": 5,
+    "parsimony_coefficient": 0.1,
+    "p_crossover": 0.6,
+    "p_subtree_mutation": 0.01,
+    "p_hoist_mutation": 0.01,
+    "p_point_mutation": 0.01,
+    "p_point_replace": 0.05
+}

@@ -69,3 +69,6 @@ coverage.xml
 
 # Pyre type checker
 .pyre/
+
+#own
+results/*
