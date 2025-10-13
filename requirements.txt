@@ -5,3 +5,7 @@ scipy==1.13.1
 threadpoolctl==3.6.0
 gplearn==0.4.2
 pandas==1.5.3
+folktables ==0.0.12
+matplotlib == 3.5.0
+seaborn == 0.12.2
+pathlib2 == 2.3.0

@@ -55,7 +55,6 @@ def fitness(X_protected, y, y_pred, interval_nb, fairness_criteria):
         fnr_u = np.average(fn_u / (fn_u + tp_u))
 
         # Computing fairness criteria
-
         if "tpr" in fairness_criteria:
             tpr = np.abs(tpr_p - tpr_u)
             fitness.append(tpr)
@@ -83,9 +82,9 @@ def fitness(X_protected, y, y_pred, interval_nb, fairness_criteria):
             fitness.append(eo)
 
         if "abad" in fairness_criteria:
-            abad = 0.5*(
-                np.abs((tpr_p-tnr_p)
-                       + (tpr_u-tnr_u)))
+            abad = np.abs(0.5 * (tpr_p + tnr_p) 
+                          - 0.5 * (tpr_u + tnr_u))
+
             fitness.append(abad)
 
         if "mse_diff" in fairness_criteria:
