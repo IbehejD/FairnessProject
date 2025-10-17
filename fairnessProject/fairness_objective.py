@@ -82,7 +82,7 @@ def fitness(X_protected, y, y_pred, interval_nb, fairness_criteria):
             fitness.append(eo)
 
         if "abad" in fairness_criteria:
-            abad = np.abs(0.5 * (tpr_p + tnr_p) 
+            abad = np.abs(0.5 * (tpr_p + tnr_p)
                           - 0.5 * (tpr_u + tnr_u))
 
             fitness.append(abad)

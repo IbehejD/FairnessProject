@@ -37,7 +37,8 @@ def run_particular_experiment(setup: ExperimentSetup, run: int):
         p_subtree_mutation=setup.p_subtree_mutation,
         random_state=run,  # Keep "None" so the seed changes each time
         verbose=1,
-        folder=setup.folder+"_"+str(run)
+        folder=setup.folder+"_"+str(run),
+        criterias=setup.fairness_criteria
     )
     gp_regressor.fit(X_train, X_train_protected, y_train)
     print(f"Best symbolic solution: {gp_regressor._program}")

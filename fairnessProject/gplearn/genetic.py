@@ -204,7 +204,8 @@ class BaseSymbolic(BaseEstimator, metaclass=ABCMeta):
                  n_jobs=1,
                  verbose=0,
                  random_state=None,
-                 folder=None):
+                 folder=None,
+                 criterias=None):
 
         self.population_size = population_size
         self.hall_of_fame = hall_of_fame
@@ -233,6 +234,7 @@ class BaseSymbolic(BaseEstimator, metaclass=ABCMeta):
         self.verbose = verbose
         self.random_state = random_state
         self.folder = folder
+        self.criterias = criterias
 
     def _verbose_reporter(self, run_details=None):
         """A report of the progress of the evolution process.
@@ -302,10 +304,8 @@ class BaseSymbolic(BaseEstimator, metaclass=ABCMeta):
             "results/"+self.folder, f"nondominated.csv")
         with open(csv_path, mode="w", newline="") as csvfile:
             writer = csv.writer(csvfile)
-            writer.writerow(["gen", "length", "program_str", "fitness", "tpr_p",
-                             "tnr_p",
-                             "fpr_p",
-                             "fnr_p"])
+            writer.writerow(["gen", "length", "program_str",
+                            "fitness"] + self.criterias)
         # Check arrays
         if sample_weight is not None:
             sample_weight = _check_sample_weight(sample_weight, X)
@@ -876,7 +876,8 @@ class SymbolicRegressor(BaseSymbolic, RegressorMixin):
                  n_jobs=1,
                  verbose=0,
                  random_state=None,
-                 folder=None):
+                 folder=None,
+                 criterias=None):
         super(SymbolicRegressor, self).__init__(
             population_size=population_size,
             generations=generations,
@@ -900,7 +901,8 @@ class SymbolicRegressor(BaseSymbolic, RegressorMixin):
             n_jobs=n_jobs,
             verbose=verbose,
             random_state=random_state,
-            folder=folder)
+            folder=folder,
+            criterias=criterias)
 
     def __str__(self):
         """Overloads `print` output of the object to resemble a LISP tree."""
