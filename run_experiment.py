@@ -7,11 +7,12 @@ import time
 from datetime import timedelta
 import json
 import sys
+import csv
 
 from fairnessProject.ExperimentSetup import *
 from fairnessProject.Dataset import Dataset
 from fairnessProject.ExperimentSetup import ExperimentSetup
-from fairnessProject.fairness_objective import get_objective_function
+from fairnessProject.fairness_objective import *
 
 
 def run_particular_experiment(setup: ExperimentSetup, run: int):
@@ -37,6 +38,7 @@ def run_particular_experiment(setup: ExperimentSetup, run: int):
         p_subtree_mutation=setup.p_subtree_mutation,
         random_state=run,  # Keep "None" so the seed changes each time
         verbose=1,
+        n_jobs=8,
         folder=setup.folder+"_"+str(run),
         criterias=setup.fairness_criteria
     )
@@ -44,8 +46,25 @@ def run_particular_experiment(setup: ExperimentSetup, run: int):
     print(f"Best symbolic solution: {gp_regressor._program}")
 
     y_pred = gp_regressor.predict(X_test, X_test_protected)
-    print(f'MAE score: {mean_absolute_error(y_test, y_pred):.2f}')
+    fit_val = mean_absolute_error(y_test, y_pred)
+    print(f'MAE score: {fit_val:.2f}')
+    other_score = fitness(
+        np.asarray(X_test_protected, dtype=bool),
+        y_test.flatten(),
+        y_pred.flatten(),
+        setup.interval_nb,
+        ["tpr", "tnr", "fpr", "fnr", "eoo", "eo", "abad", "mse_diff", "mae_diff"]
+    )
+    print(f'other score: {other_score}')
+
     print(f'Formula discovered: {gp_regressor._program}')
+
+    with open("results/"+setup.folder+"_"+str(run)+"/fit.csv", mode="w", newline="") as csvfile:
+        writer = csv.writer(csvfile)
+        writer.writerow(["length", "program_str",
+                        "fitness", "tpr", "tnr", "fpr", "fnr", "eoo", "eo", "abad", "mse_diff", "mae_diff"])
+        writer.writerow(
+            [gp_regressor._program.length_, str(gp_regressor._program), fit_val]+other_score)
     # print(f'MAE: {}')
 
     # gp_features_train = gp_transformer.transform(X_train)
