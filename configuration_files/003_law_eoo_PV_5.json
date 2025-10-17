@@ -6,7 +6,7 @@
     "include_protected": true,
     "interval_nb": 5,
     "n_runs": 30,
-    "folder": "test",
+    "folder": "003_law_eoo_PV_5",
     "test_size": 0.2,
     "generations": 700,
     "population_size": 50,

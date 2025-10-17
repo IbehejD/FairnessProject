@@ -7,7 +7,7 @@
     "include_protected": false,
     "interval_nb": 5,
     "n_runs": 30,
-    "folder": "test",
+    "folder": "018_law_fpr-tpr_NPV_5",
     "test_size": 0.2,
     "generations": 700,
     "population_size": 50,

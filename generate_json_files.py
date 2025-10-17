@@ -41,12 +41,15 @@ def generate_json_files(plan, output_dir):
         dataset_name = sanitize_name(cfg["dataset"])
         fairness_name = sanitize_name(cfg["fairness_criteria"])
         prot_flag = "PV" if cfg["include_protected"] else "NPV"
+        filename = "auto"
         if cfg["interval_nb"]:
             interval_tag = f"{cfg['interval_nb']}"
-            filename = f"{i:03d}_{dataset_name}_{fairness_name}_{prot_flag}_{interval_tag}.json"
+            filename = f"{i:03d}_{dataset_name}_{fairness_name}_{prot_flag}_{interval_tag}"
         else:
-            filename = f"{i:03d}_{dataset_name}_{fairness_name}_{prot_flag}.json"
-        filepath = output_dir / filename
+            filename = f"{i:03d}_{dataset_name}_{fairness_name}_{prot_flag}"
+        if cfg["folder"]=="auto":
+            cfg["folder"] = filename
+        filepath = output_dir / (filename + ".json")
         with open(filepath, "w") as f:
             json.dump(cfg, f, indent=4)
 
