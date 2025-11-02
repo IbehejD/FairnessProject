@@ -64,7 +64,7 @@ def run_particular_experiment(setup: ExperimentSetup, run: int):
         writer.writerow(["length", "program_str",
                         "fitness", "tpr", "tnr", "fpr", "fnr", "eoo", "eo", "abad", "mse_diff", "mae_diff"])
         writer.writerow(
-            [gp_regressor._program.length_, str(gp_regressor._program), fit_val]+other_score)
+            [gp_regressor._program.length_, str(gp_regressor._program), fit_val]+other_score[1:])
     # print(f'MAE: {}')
 
     # gp_features_train = gp_transformer.transform(X_train)
