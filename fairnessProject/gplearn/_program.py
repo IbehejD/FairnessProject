@@ -462,7 +462,7 @@ class _Program(object):
         y_pred = self.execute(X)
         if self.transformer:
             y_pred = self.transformer(y_pred)
-        raw_fitness = self.metric(np.array(X_protected, dtype=np.float64), np.array(
+        raw_fitness = self.metric(np.array(X_protected.flatten(), dtype=np.float64), np.array(
             y, dtype=np.float64), np.array(y_pred, dtype=np.float64), np.array(sample_weight, dtype=np.float64))
 
         return raw_fitness

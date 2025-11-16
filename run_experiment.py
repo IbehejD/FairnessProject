@@ -49,7 +49,7 @@ def run_particular_experiment(setup: ExperimentSetup, run: int):
     fit_val = mean_absolute_error(y_test, y_pred)
     print(f'MAE score: {fit_val:.2f}')
     other_score = fitness(
-        np.asarray(X_test_protected, dtype=bool),
+        np.asarray(X_test_protected, dtype=bool).flatten(),
         y_test.flatten(),
         y_pred.flatten(),
         setup.interval_nb,
