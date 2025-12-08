@@ -48,23 +48,44 @@ def run_particular_experiment(setup: ExperimentSetup, run: int):
     y_pred = gp_regressor.predict(X_test, X_test_protected)
     fit_val = mean_absolute_error(y_test, y_pred)
     print(f'MAE score: {fit_val:.2f}')
-    other_score = fitness(
-        np.asarray(X_test_protected, dtype=bool).flatten(),
-        y_test.flatten(),
-        y_pred.flatten(),
-        setup.interval_nb,
-        ["tpr", "tnr", "fpr", "fnr", "eoo", "eo", "abad", "mse_diff", "mae_diff"]
-    )
-    print(f'other score: {other_score}')
 
+    other_score = []
+
+    if setup.interval_nb == 0:
+        for i, interval in enumerate([3, 5, 10]):
+            other_score.append(
+                fitness(
+                    np.asarray(X_test_protected, dtype=bool).flatten(),
+                    y_test.flatten(),
+                    y_pred.flatten(),
+                    interval,
+                    ["tpr", "tnr", "fpr", "fnr", "eoo", "eo", "abad"]
+                )
+            )
+    else:
+        other_score.append(
+            fitness(
+                np.asarray(X_test_protected, dtype=bool).flatten(),
+                y_test.flatten(),
+                y_pred.flatten(),
+                setup.interval_nb,
+                ["tpr", "tnr", "fpr", "fnr", "eoo", "eo", "abad"]
+            )
+        )
+
+    print(f'other score: {other_score}')
     print(f'Formula discovered: {gp_regressor._program}')
 
+    # LOG final fitness
     with open("results/"+setup.folder+"_"+str(run)+"/fit.csv", mode="w", newline="") as csvfile:
         writer = csv.writer(csvfile)
         writer.writerow(["length", "program_str",
                         "fitness", "tpr", "tnr", "fpr", "fnr", "eoo", "eo", "abad", "mse_diff", "mae_diff"])
-        writer.writerow(
-            [gp_regressor._program.length_, str(gp_regressor._program), fit_val]+other_score[1:])
+
+        for i in range(len(other_score)):
+            writer.writerow(
+                [gp_regressor._program.length_, str(gp_regressor._program), fit_val]+other_score[i][1:])
+
     # print(f'MAE: {}')
 
     # gp_features_train = gp_transformer.transform(X_train)
