@@ -86,6 +86,14 @@ def run_particular_experiment(setup: ExperimentSetup, run: int):
             writer.writerow(
                 [gp_regressor._program.length_, str(gp_regressor._program), fit_val]+other_score[i][1:])
 
+    # LOG predictions
+    with open("results/"+setup.folder+"_"+str(run)+"/check.csv", mode="w", newline="") as csvfile:
+        writer = csv.writer(csvfile)
+        writer.writerow(["X_test", "X_test_protected", "y_test", "y_pred"])
+        for i in range(len(X_test)):
+            writer.writerow(
+                [X_test[i][0], X_test_protected[i][0], y_test[i][0], y_pred[i]])
+
     # print(f'MAE: {}')
 
     # gp_features_train = gp_transformer.transform(X_train)
