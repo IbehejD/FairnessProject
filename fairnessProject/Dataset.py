@@ -40,7 +40,7 @@ class Dataset():
         elif self.dataset == "parkinsons":
             df = pd.read_csv('parkinsons_updrs.csv')
             print(f"Parkinson's cargado: {df.shape}")
-        
+
         elif self.dataset == "acs_income":
             # Determine the config
             config = getattr(self, 'config', 'development')
@@ -48,22 +48,23 @@ class Dataset():
             # Load and preprocess the ACS Income dataset
             processor = ACSIncomeProcessor(config=config)
             X, y, X_protected, identifiers = processor.load_data()
-            
+
             # Train/test split
             X_train, X_test, y_train, y_test = train_test_split(
                 X, y, test_size=self.test_size
             )
-            
+
             X_train_protected, X_test_protected = train_test_split(
                 X_protected, test_size=self.test_size
             )
-            
-            print(f" ACS Income cargado: Train={X_train.shape[0]:,}, Test={X_test.shape[0]:,}")
+
+            print(
+                f" ACS Income cargado: Train={X_train.shape[0]:,}, Test={X_test.shape[0]:,}")
             return X_train, X_train_protected, X_test, X_test_protected, y_train, y_test
 
         # Split into train/test
         X_train, X_test, y_train, y_test = train_test_split(
-            X, y, test_size=self.test_size)
+            X, y, test_size=self.test_size, random_state=1)
 
         if self.include_protected:
             X_train_protected = ensure_column_2d(X_train[:, 1:])
