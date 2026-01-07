@@ -59,7 +59,8 @@ def run_particular_experiment(setup: ExperimentSetup, run: int):
                     y_test.flatten(),
                     y_pred.flatten(),
                     interval,
-                    ["tpr", "tnr", "fpr", "fnr", "eoo", "eo", "abad"]
+                    ["tpr", "tnr", "fpr", "fnr", "eoo",
+                        "eo", "abad", "mse_diff", "mae_diff"]
                 )
             )
     else:

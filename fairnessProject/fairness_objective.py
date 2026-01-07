@@ -5,6 +5,8 @@ from sklearn.metrics import mean_absolute_error
 def fitness(X_protected, y, y_pred, interval_nb, fairness_criteria):
     fitness = []
 
+    not_confuse = {"maes", "mies"}
+
     # rmse compute
     rmse = np.mean(np.abs(y - y_pred))
     fitness.append(rmse)
@@ -16,75 +18,77 @@ def fitness(X_protected, y, y_pred, interval_nb, fairness_criteria):
         else:
             protected = X_protected
 
-        protected = np.tile(protected[:, np.newaxis], (1, interval_nb))
-        # Prepare interval bins and assign each sample to an interval
-        bins = np.linspace(0, 50, interval_nb + 1)
-        y_bins = np.digitize(y, bins) - 1
-        y_pred_bins = np.digitize(np.clip(y_pred, a_min=0, a_max=50), bins) - 1
+        if not (all(x in not_confuse for x in fairness_criteria)):
+            protected = np.tile(protected[:, np.newaxis], (1, interval_nb))
+            # Prepare interval bins and assign each sample to an interval
+            bins = np.linspace(0, 50, interval_nb + 1)
+            y_bins = np.digitize(y, bins) - 1
+            y_pred_bins = np.digitize(
+                np.clip(y_pred, a_min=0, a_max=50), bins) - 1
 
-        # Prepare masks for all intervals at once (shape: [n_samples, interval_nb])
-        idx = np.arange(interval_nb)
-        in_interval_y = (y_bins[:, None] == idx)
-        in_interval_y_pred = (y_pred_bins[:, None] == idx)
+            # Prepare masks for all intervals at once (shape: [n_samples, interval_nb])
+            idx = np.arange(interval_nb)
+            in_interval_y = (y_bins[:, None] == idx)
+            in_interval_y_pred = (y_pred_bins[:, None] == idx)
 
-        # Calculate metrics for all intervals at once (vectorized)
-        tp_p = np.count_nonzero(
-            in_interval_y & in_interval_y_pred & protected, axis=0)
-        tp_u = np.count_nonzero(
-            in_interval_y & in_interval_y_pred & ~protected, axis=0)
-        tn_p = np.count_nonzero(
-            ~in_interval_y & ~in_interval_y_pred & protected, axis=0)
-        tn_u = np.count_nonzero(
-            ~in_interval_y & ~in_interval_y_pred & ~protected, axis=0)
-        fp_p = np.count_nonzero(
-            ~in_interval_y & in_interval_y_pred & protected, axis=0)
-        fp_u = np.count_nonzero(
-            ~in_interval_y & in_interval_y_pred & ~protected, axis=0)
-        fn_p = np.count_nonzero(
-            in_interval_y & ~in_interval_y_pred & protected, axis=0)
-        fn_u = np.count_nonzero(
-            in_interval_y & ~in_interval_y_pred & ~protected, axis=0)
+            # Calculate metrics for all intervals at once (vectorized)
+            tp_p = np.count_nonzero(
+                in_interval_y & in_interval_y_pred & protected, axis=0)
+            tp_u = np.count_nonzero(
+                in_interval_y & in_interval_y_pred & ~protected, axis=0)
+            tn_p = np.count_nonzero(
+                ~in_interval_y & ~in_interval_y_pred & protected, axis=0)
+            tn_u = np.count_nonzero(
+                ~in_interval_y & ~in_interval_y_pred & ~protected, axis=0)
+            fp_p = np.count_nonzero(
+                ~in_interval_y & in_interval_y_pred & protected, axis=0)
+            fp_u = np.count_nonzero(
+                ~in_interval_y & in_interval_y_pred & ~protected, axis=0)
+            fn_p = np.count_nonzero(
+                in_interval_y & ~in_interval_y_pred & protected, axis=0)
+            fn_u = np.count_nonzero(
+                in_interval_y & ~in_interval_y_pred & ~protected, axis=0)
 
-        # Computing rates
-        mask = (tp_p != 0)
-        tpr_p = np.zeros_like(tp_p, dtype=float)
-        tpr_p[mask] = tp_p[mask] / (tp_p[mask] + fn_p[mask])
-        tpr_p = np.average(tpr_p)
+            # Computing rates
+            mask = (tp_p != 0)
+            tpr_p = np.zeros_like(tp_p, dtype=float)
+            tpr_p[mask] = tp_p[mask] / (tp_p[mask] + fn_p[mask])
+            tpr_p = np.average(tpr_p)
 
-        mask = (tn_p != 0)
-        tnr_p = np.zeros_like(tn_p, dtype=float)
-        tnr_p[mask] = tn_p[mask] / (tn_p[mask] + fp_p[mask])
-        tnr_p = np.average(tnr_p)
+            mask = (tn_p != 0)
+            tnr_p = np.zeros_like(tn_p, dtype=float)
+            tnr_p[mask] = tn_p[mask] / (tn_p[mask] + fp_p[mask])
+            tnr_p = np.average(tnr_p)
 
-        mask = (fp_p != 0)
-        fpr_p = np.zeros_like(fp_p, dtype=float)
-        fpr_p[mask] = fp_p[mask] / (fp_p[mask] + tn_p[mask])
-        fpr_p = np.average(fpr_p)
+            mask = (fp_p != 0)
+            fpr_p = np.zeros_like(fp_p, dtype=float)
+            fpr_p[mask] = fp_p[mask] / (fp_p[mask] + tn_p[mask])
+            fpr_p = np.average(fpr_p)
 
-        mask = (fn_p != 0)
-        fnr_p = np.zeros_like(fn_p, dtype=float)
-        fnr_p[mask] = fn_p[mask] / (fn_p[mask] + tp_p[mask])
-        fnr_p = np.average(fnr_p)
+            mask = (fn_p != 0)
+            fnr_p = np.zeros_like(fn_p, dtype=float)
+            fnr_p[mask] = fn_p[mask] / (fn_p[mask] + tp_p[mask])
+            fnr_p = np.average(fnr_p)
 
-        mask = (tp_u != 0)
-        tpr_u = np.zeros_like(tp_u, dtype=float)
-        tpr_u[mask] = tp_u[mask] / (tp_u[mask] + fn_u[mask])
-        tpr_u = np.average(tpr_u)
+            mask = (tp_u != 0)
+            tpr_u = np.zeros_like(tp_u, dtype=float)
+            tpr_u[mask] = tp_u[mask] / (tp_u[mask] + fn_u[mask])
+            tpr_u = np.average(tpr_u)
 
-        mask = (tn_u != 0)
-        tnr_u = np.zeros_like(tn_u, dtype=float)
-        tnr_u[mask] = tn_u[mask] / (tn_u[mask] + fp_u[mask])
-        tnr_u = np.average(tnr_u)
+            mask = (tn_u != 0)
+            tnr_u = np.zeros_like(tn_u, dtype=float)
+            tnr_u[mask] = tn_u[mask] / (tn_u[mask] + fp_u[mask])
+            tnr_u = np.average(tnr_u)
 
-        mask = (fp_u != 0)
-        fpr_u = np.zeros_like(fp_u, dtype=float)
-        fpr_u[mask] = fp_u[mask] / (fp_u[mask] + tn_u[mask])
-        fpr_u = np.average(fpr_u)
+            mask = (fp_u != 0)
+            fpr_u = np.zeros_like(fp_u, dtype=float)
+            fpr_u[mask] = fp_u[mask] / (fp_u[mask] + tn_u[mask])
+            fpr_u = np.average(fpr_u)
 
-        mask = (fn_u != 0)
-        fnr_u = np.zeros_like(fn_u, dtype=float)
-        fnr_u[mask] = fn_u[mask] / (fn_u[mask] + tp_u[mask])
-        fnr_u = np.average(fnr_u)
+            mask = (fn_u != 0)
+            fnr_u = np.zeros_like(fn_u, dtype=float)
+            fnr_u[mask] = fn_u[mask] / (fn_u[mask] + tp_u[mask])
+            fnr_u = np.average(fnr_u)
 
         # Computing fairness criteria
         if "tpr" in fairness_criteria:
@@ -120,7 +124,11 @@ def fitness(X_protected, y, y_pred, interval_nb, fairness_criteria):
             fitness.append(abad)
 
         if "mse_diff" in fairness_criteria:
-            protected_flatten = protected[:, 0].flatten()
+            if protected.shape[1] != 0:
+                protected_flatten = protected[:, 0].flatten()
+            else:
+                protected_flatten = protected.flatten()
+
             mse_p = np.mean((y[protected_flatten] - y_pred[protected_flatten])
                             ** 2) if np.any(protected_flatten) else 0.0
             mse_u = np.mean((y[~protected_flatten] - y_pred[~protected_flatten])
@@ -129,7 +137,11 @@ def fitness(X_protected, y, y_pred, interval_nb, fairness_criteria):
             fitness.append(mse_diff)
 
         if "mae_diff" in fairness_criteria:
-            protected_flatten = protected[:, 0].flatten()
+            if protected.shape[1] != 0:
+                protected_flatten = protected[:, 0].flatten()
+            else:
+                protected_flatten = protected.flatten()
+
             mae_p = np.mean(
                 np.abs(y[protected_flatten] - y_pred[protected_flatten])) if np.any(protected_flatten) else 0.0
             mae_u = np.mean(
