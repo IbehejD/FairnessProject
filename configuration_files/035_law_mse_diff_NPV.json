@@ -6,7 +6,7 @@
     "include_protected": false,
     "interval_nb": 0,
     "n_runs": 30,
-    "folder": "033_law_mse_diff_NPV",
+    "folder": "035_law_mse_diff_NPV",
     "test_size": 0.2,
     "generations": 700,
     "population_size": 50,

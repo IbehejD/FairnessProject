@@ -6,7 +6,7 @@
     "include_protected": true,
     "interval_nb": 0,
     "n_runs": 30,
-    "folder": "032_law_mse_diff_PV",
+    "folder": "034_law_mse_diff_PV",
     "test_size": 0.2,
     "generations": 700,
     "population_size": 50,
