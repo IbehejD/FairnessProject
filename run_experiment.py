@@ -1,4 +1,3 @@
-from sklearn.metrics import mean_squared_error, mean_absolute_error
 from fairnessProject.gplearn.genetic import SymbolicRegressor
 from fairnessProject.gplearn.fitness import make_fitness
 from sklearn.model_selection import train_test_split
@@ -46,8 +45,10 @@ def run_particular_experiment(setup: ExperimentSetup, run: int):
     print(f"Best symbolic solution: {gp_regressor._program}")
 
     y_pred = gp_regressor.predict(X_test, X_test_protected)
-    fit_val = mean_absolute_error(y_test, y_pred)
-    print(f'MAE score: {fit_val:.2f}')
+    # clipping predictions to valid range [0, 50]
+    y_pred = np.clip(y_pred, a_min=0, a_max=50)
+    fit_val = np.mean(np.abs(y_test - y_pred))
+    print(f'MSE score: {fit_val:.2f}')
 
     other_score = []
 

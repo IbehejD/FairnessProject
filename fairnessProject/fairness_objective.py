@@ -3,6 +3,10 @@ from sklearn.metrics import mean_absolute_error
 
 
 def fitness(X_protected, y, y_pred, interval_nb, fairness_criteria):
+
+    # clipping predictions to valid range [0, 50]
+    y_pred = np.clip(y_pred, a_min=0, a_max=50)
+
     fitness = []
 
     not_confuse = {"maes", "mies"}
@@ -23,8 +27,7 @@ def fitness(X_protected, y, y_pred, interval_nb, fairness_criteria):
             # Prepare interval bins and assign each sample to an interval
             bins = np.linspace(0, 50, interval_nb + 1)
             y_bins = np.digitize(y, bins) - 1
-            y_pred_bins = np.digitize(
-                np.clip(y_pred, a_min=0, a_max=50), bins) - 1
+            y_pred_bins = np.digitize(y_pred, bins) - 1
 
             # Prepare masks for all intervals at once (shape: [n_samples, interval_nb])
             idx = np.arange(interval_nb)
