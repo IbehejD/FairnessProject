@@ -1,22 +1,50 @@
 {
-  "DATASETS": ["law"],
-
+  "DATASETS": [
+    "law"
+  ],
   "FAIRNESS_SETS": [
     [],
-    ["eoo"],
-    ["eo"],
-    ["fpr", "tpr"],
-    ["abad"],
-    ["tpr", "tnr", "fpr", "fnr"],
-    ["mae_diff"]
+    [
+      "eoo"
+    ],
+    [
+      "eo"
+    ],
+    [
+      "fpr",
+      "tpr"
+    ],
+    [
+      "abad"
+    ],
+    [
+      "tpr",
+      "tnr",
+      "fpr",
+      "fnr"
+    ],
+    [
+      "mae_diff"
+    ]
   ],
-
-  "INTERVAL_NB_VALUES": [3, 5, 10],
-
-  "CRITERIA_THAT_USE_INTERVAL": ["eoo", "eo", "abad", "tpr", "tnr", "fpr", "fnr"],
-
-  "INCLUDE_PROTECTED": [true, false],
-
+  "INTERVAL_NB_VALUES": [
+    3,
+    5,
+    10
+  ],
+  "CRITERIA_THAT_USE_INTERVAL": [
+    "eoo",
+    "eo",
+    "abad",
+    "tpr",
+    "tnr",
+    "fpr",
+    "fnr"
+  ],
+  "INCLUDE_PROTECTED": [
+    true,
+    false
+  ],
   "BASE_CONFIG": {
     "n_runs": 30,
     "folder": "auto",
@@ -24,24 +52,24 @@
     "generations": 700,
     "population_size": 50,
     "tournament_size": 5,
-    "parsimony_coefficient": 0.1,
+    "parsimony_coefficient": 0.01,
     "p_crossover": 0.6,
     "p_subtree_mutation": 0.01,
     "p_hoist_mutation": 0.01,
     "p_point_mutation": 0.01,
     "p_point_replace": 0.05,
     "function_set": [
-        "add",
-        "sub",
-        "mul",
-        "div",
-        "sqrt",
-        "log",
-        "abs",
-        "neg",
-        "inv",
-        "max",
-        "min"
+      "add",
+      "sub",
+      "mul",
+      "div",
+      "sqrt",
+      "log",
+      "abs",
+      "neg",
+      "inv",
+      "max",
+      "min"
     ]
   }
 }

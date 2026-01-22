@@ -62,7 +62,6 @@ def _parallel_evolve(n_programs, parents, X, X_protected, y, sample_weight, seed
         contenders = random_state.randint(0, len(parents), tournament_size)
         fitness = np.array([parents[p].fitness_ for p in contenders])
         domination = np.zeros(len(fitness))
-
         for i, _ in enumerate(fitness):
             for j, _ in enumerate(fitness):
                 if domination[j] or i == j:

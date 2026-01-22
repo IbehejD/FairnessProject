@@ -27,7 +27,7 @@
     "generations": 700,
     "population_size": 20,
     "tournament_size": 5,
-    "parsimony_coefficient": 0.1,
+    "parsimony_coefficient": 0.01,
     "p_crossover": 0.6,
     "p_subtree_mutation": 0.01,
     "p_hoist_mutation": 0.01,
