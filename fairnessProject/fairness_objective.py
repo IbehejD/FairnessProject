@@ -127,10 +127,11 @@ def fitness(X_protected, y, y_pred, interval_nb, fairness_criteria):
             fitness.append(abad)
 
         if "mse_diff" in fairness_criteria:
+            size = protected.shape[0]
             if protected.shape[1] != 0:
-                protected_flatten = protected[:, 0].flatten()
+                protected_flatten = np.resize(protected[:, 0], (size,))
             else:
-                protected_flatten = protected.flatten()
+                protected_flatten = np.resize(protected, (size,))
 
             mse_p = np.mean((y[protected_flatten] - y_pred[protected_flatten])
                             ** 2) if np.any(protected_flatten) else 0.0
@@ -140,10 +141,11 @@ def fitness(X_protected, y, y_pred, interval_nb, fairness_criteria):
             fitness.append(mse_diff)
 
         if "mae_diff" in fairness_criteria:
+            size = protected.shape[0]
             if protected.shape[1] != 0:
-                protected_flatten = protected[:, 0].flatten()
+                protected_flatten = np.resize(protected[:, 0], (size,))
             else:
-                protected_flatten = protected.flatten()
+                protected_flatten = np.resize(protected, (size,))
 
             mae_p = np.mean(
                 np.abs(y[protected_flatten] - y_pred[protected_flatten])) if np.any(protected_flatten) else 0.0
